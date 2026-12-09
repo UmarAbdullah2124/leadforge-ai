@@ -2,7 +2,7 @@
 
 ## Scope and audit
 
-The release candidate runs locally with synthetic data, sample AI, and simulated email. The repository includes a public portfolio configuration for Vercel, Render, separate Supabase, and managed Redis. The invite-only reviewer mode has its own Blueprint. Provisioning and publication require approval. [Public portfolio setup](public-portfolio.md)
+The release candidate runs locally with synthetic data, sample AI, and simulated email. The selected public setup uses Vercel, an Oracle Always Free VM, and separate Supabase. The VM runs the API, worker, and Redis. Render remains an alternative with its own Blueprint. [Public portfolio setup](public-portfolio.md) · [Oracle VM setup](oracle-vm.md)
 
 | Week | Local evidence | Remaining verification |
 | --- | --- | --- |
@@ -39,8 +39,9 @@ The release candidate runs locally with synthetic data, sample AI, and simulated
 - [x] Accessibility smoke on desktop and phone with the keyboard paths documented.
 - [x] CI workflow and hosting configuration prepared locally.
 - [ ] 48-hour soak and final drain with stable resource trends.
-- [ ] Run GitHub Actions on the selected repository. Verify the Vercel frontend, Render API and worker, separate Supabase, and managed Redis after approval.
-- [ ] Confirm the Render proxy's client IP behavior for live admission limits. Rehearse hosted rollback and verify cleanup and the complete fictional workflow with two sessions.
+- [x] Run GitHub Actions on the portfolio source release. [Passing run](https://github.com/UmarAbdullah2124/leadforge-ai/actions/runs/48390573693)
+- [ ] Confirm Oracle Always Free capacity and verify the actual Vercel frontend, OCI API and worker, Supabase, and Redis.
+- [ ] Confirm Caddy forwards the client IP for live admission limits. Rehearse hosted rollback and verify cleanup and the complete fictional workflow with two sessions.
 - [ ] Approved live-provider and OAuth smoke tests for any capability considered for external use.
 - [ ] Launch decisions for data handling, consent, recent-login policy, support, retention, and private beta.
 

@@ -1,5 +1,13 @@
 # LeadForge AI verification
 
+## Oracle deployment packaging
+
+December 10, 2026. The Oracle Compose configuration passed validation with only Caddy publishing TCP ports 80 and 443. The amd64 runtime image built from the locked dependencies. The packaged API returned HTTP 200 for liveness and reported public hosted demo mode, and the packaged worker started. Caddy forwarded both requests over local HTTPS using a localhost certificate. A test Redis key survived a container restart with append-only persistence enabled.
+
+The packaging smoke used disposable Docker containers and placeholder Supabase endpoints. Readiness returned HTTP 503 with the unavailable database as expected. Native ARM64 startup, Oracle capacity, public certificate issuance, Supabase connectivity, and the two-session workflow on the final Vercel URL remain pending. The independent local soak continued running.
+
+The 103-test source release passed GitHub Actions with 38 unit, 49 API integration, and 16 Playwright tests. The 38 unit tests also passed in the checkout with the Oracle deployment files. [GitHub Actions run](https://github.com/UmarAbdullah2124/leadforge-ai/actions/runs/48390573693)
+
 ## Local demo rebrand
 
 December 9, 2026. Port 5173 served Vite from `D:\LeadFlow`. The updated sign-in page showed a single **Explore interactive demo** entry in Chrome at 1440 px and 390 px. Keyboard activation signed into Demo Agency at both widths.

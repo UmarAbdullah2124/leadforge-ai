@@ -1,0 +1,4 @@
+{$LEADFORGE_API_HOST} {
+	encode zstd gzip
+	reverse_proxy api:4000
+}

@@ -1,0 +1,108 @@
+name: leadforge-portfolio
+
+x-instance: &instance
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+x-server: &server
+  <<: *instance
+  image: leadforge-portfolio-runtime:local
+  pull_policy: never
+  init: true
+  stop_grace_period: 60s
+  depends_on:
+    redis:
+      condition: service_healthy
+  networks:
+    - default
+    - queue
+
+x-runtime: &runtime
+  NODE_ENV: production
+  HOSTED_DEMO: "true"
+  PUBLIC_DEMO: "true"
+  LOCAL_DEMO: "false"
+  AI_PROVIDER: sample
+  EMBEDDING_PROVIDER: sample
+  GOOGLE_LIVE_OUTREACH: "false"
+  GOOGLE_LIVE_INVITES: "false"
+  REDIS_URL: redis://redis:6379
+  APP_ORIGIN: ${APP_ORIGIN:?Set APP_ORIGIN in .env.oracle}
+  SUPABASE_URL: ${SUPABASE_URL:?Set SUPABASE_URL in .env.oracle}
+  SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?Set the Supabase publishable key}
+  SUPABASE_DEMO_AUTH_KEY: ${SUPABASE_DEMO_AUTH_KEY:?Set the Supabase Auth secret key}
+  SUPABASE_STORAGE_SERVICE_KEY: ${SUPABASE_STORAGE_SERVICE_KEY:?Set the Supabase Storage secret key}
+  DATABASE_CA_BASE64: ${DATABASE_CA_BASE64:?Set the Supabase CA}
+  DEMO_PROVISIONER_DATABASE_URL: ${DEMO_PROVISIONER_DATABASE_URL:?Set the provisioning role connection}
+  DEMO_RATE_SECRET: ${DEMO_RATE_SECRET:?Set a random 64-character hexadecimal value}
+  DEMO_TTL_MINUTES: ${DEMO_TTL_MINUTES:-120}
+  DEMO_PER_IP_HOUR: ${DEMO_PER_IP_HOUR:-5}
+  DEMO_MAX_WORKSPACES: ${DEMO_MAX_WORKSPACES:-8}
+  DEMO_TRUST_PROXY_HOPS: "1"
+
+services:
+  api:
+    <<: *server
+    build:
+      context: ../..
+      dockerfile: deploy/oracle/Dockerfile
+    environment:
+      <<: *runtime
+      DATABASE_URL: ${LEADFORGE_API_DATABASE_URL:?Set the API role connection}
+      PORT: "4000"
+      SERVE_WEB: "false"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health/ready',{signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  worker:
+    <<: *server
+    command: ["node", "--import", "tsx", "apps/worker/src/worker.ts"]
+    environment:
+      <<: *runtime
+      DATABASE_URL: ${LEADFORGE_WORKER_DATABASE_URL:?Set the worker role connection}
+
+  redis:
+    <<: *instance
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    networks:
+      - queue
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+
+  caddy:
+    <<: *instance
+    image: caddy:2-alpine
+    depends_on:
+      - api
+    environment:
+      LEADFORGE_API_HOST: ${LEADFORGE_API_HOST:?Set the public API DNS hostname}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+networks:
+  queue:
+    internal: true
+
+volumes:
+  redis-data:
+  caddy-data:
+  caddy-config:
