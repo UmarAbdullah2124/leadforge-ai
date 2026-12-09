@@ -1,0 +1,34 @@
+import { expect,test } from '@playwright/test';
+
+test('uses an automation example and reviews the run and rule versions',async({page},info)=>{
+  const phone=info.project.name==='phone';
+  await page.goto('/');
+  await page.getByRole('button',{name:'Explore interactive demo'}).click();
+  await expect(page.getByRole('heading',{name:'Sales overview'})).toBeVisible();
+  if(phone) await page.getByRole('button',{name:'Open workspace menu'}).click();
+  await page.getByRole('button',{name:'Demo Agency Sales workspace'}).click();
+  await page.getByRole('button',{name:'Demo Agency '+process.env.LEADFORGE_QA_SUFFIX+' '+info.project.name,exact:true}).click();
+  if(phone) await page.getByRole('button',{name:'Open workspace menu'}).click();
+  await page.getByRole('navigation',{name:'Workspace navigation'}).getByRole('link',{name:'Automations'}).click();
+  const template='Due and overdue task reminder';
+  await page.locator('.automation-row').filter({hasText:template}).getByRole('button',{name:'Use example'}).click();
+  const editor=page.getByRole('dialog',{name:'Create rule'});
+  await expect(editor.getByLabel('Trigger')).toHaveValue('Task due');
+  await editor.getByRole('button',{name:'Add condition'}).click();
+  await expect(editor.getByLabel('Condition field')).toHaveValue('taskPriority');
+  await editor.getByRole('button',{name:'Remove condition'}).click();
+  await editor.getByRole('button',{name:'Create rule'}).click();
+  await expect(editor).toHaveCount(0);
+  const rule=page.locator('.automation-row').filter({hasText:template}).filter({has:page.getByRole('button',{name:'Versions'})});
+  await expect(rule.getByText('Enabled',{exact:true})).toBeVisible();
+  const runs=page.locator('article.automation-step').filter({hasText:template});
+  await expect(runs.getByRole('link',{name:'Open triggering task'}).first()).toBeVisible({timeout:15000});
+  await expect(runs.getByText(/Notification sent to the assigned teammate/).first()).toBeVisible({timeout:15000});
+  await rule.getByRole('button',{name:'Disable',exact:true}).click();
+  await expect(rule.getByText('Disabled',{exact:true})).toBeVisible();
+  await rule.getByRole('button',{name:'Versions'}).click();
+  const versions=page.getByRole('dialog',{name:'Rule version history'});
+  await expect(versions.getByRole('heading',{name:'Version 2 · '+template})).toBeVisible();
+  await expect(versions.getByRole('heading',{name:'Version 1 · '+template})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});

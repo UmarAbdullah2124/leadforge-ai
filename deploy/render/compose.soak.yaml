@@ -1,0 +1,13 @@
+services:
+  db:
+    ports: !override ["127.0.0.1:55442:5432"]
+  auth:
+    ports: !override ["127.0.0.1:55441:9999"]
+    environment:
+      GOTRUE_DISABLE_SIGNUP: "true"
+  mail:
+    ports: !override ["127.0.0.1:58027:8025"]
+  redis:
+    ports: !override ["127.0.0.1:55380:6379"]
+  storage:
+    ports: !override ["127.0.0.1:55444:5000"]

@@ -1,0 +1,14 @@
+# Used with compose.yaml in a disposable Docker project by npm run test:hosted-demo.
+services:
+  db:
+    ports: !override ["127.0.0.1:56432:5432"]
+  auth:
+    ports: !override ["127.0.0.1:56431:9999"]
+    environment:
+      GOTRUE_DISABLE_SIGNUP: "true"
+  mail:
+    ports: !override ["127.0.0.1:58026:8025"]
+  redis:
+    ports: !override ["127.0.0.1:56380:6379"]
+  storage:
+    ports: !override ["127.0.0.1:56434:5000"]

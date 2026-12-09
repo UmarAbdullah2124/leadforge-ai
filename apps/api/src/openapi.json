@@ -1,0 +1,5242 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LeadForge AI",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/demo/sessions": {
+      "post": {
+        "summary": "Start a private portfolio demo",
+        "description": "Available in public demo mode from the configured frontend origin. An empty JSON object creates a temporary synthetic workspace and Auth session.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Temporary session. Treat both tokens as credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["access_token", "refresh_token", "expiresAt"],
+                  "properties": {
+                    "access_token": {"type": "string"},
+                    "refresh_token": {"type": "string"},
+                    "expiresAt": {"type": "string", "format": "date-time"}
+                  }
+                }
+              }
+            }
+          },
+          "403": {"description": "Caller origin is unavailable"},
+          "404": {"description": "Public demo mode is disabled"},
+          "429": {"description": "Network or shared capacity limit reached"},
+          "503": {"description": "Demo session provisioning is unavailable"}
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Compatibility health check",
+        "description": "Public.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "security": []
+      }
+    },
+    "/health/live": {
+      "get": {
+        "summary": "Liveness",
+        "description": "Public.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "security": []
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "summary": "Readiness",
+        "description": "Public.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          },
+          "503": {
+            "description": "Dependency unavailable"
+          }
+        },
+        "security": []
+      }
+    },
+    "/config": {
+      "get": {
+        "summary": "Public frontend configuration",
+        "description": "Public.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "security": []
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "summary": "Read this API specification",
+        "description": "Public.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "security": []
+      }
+    },
+    "/invitations/accept": {
+      "post": {
+        "summary": "Accept a one-time invitation",
+        "description": "Signed-in invitee with matching verified email.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/notifications": {
+      "get": {
+        "summary": "List the current member?s notifications",
+        "description": "Member.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/workspaces/{workspaceId}/members": {
+      "get": {
+        "summary": "List workspace members",
+        "description": "Member.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/workspaces/{workspaceId}/settings": {
+      "get": {
+        "summary": "Read role-filtered workspace settings",
+        "description": "Member.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "summary": "Update workspace settings",
+        "description": "Owner.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "timezone": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "timezone"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/members/{id}": {
+      "patch": {
+        "summary": "Change membership role",
+        "description": "Owner.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "enum": [
+                      "owner",
+                      "manager",
+                      "representative"
+                    ]
+                  }
+                },
+                "required": [
+                  "role"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove a member",
+        "description": "Owner.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/workspaces/{workspaceId}/directory": {
+      "get": {
+        "summary": "Read workspace contacts and companies",
+        "description": "Member.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/workspaces/{workspaceId}/companies": {
+      "post": {
+        "summary": "Create a directory entry",
+        "description": "Staff.",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "website": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/companies/{id}": {
+      "patch": {
+        "summary": "Edit a directory entry",
+        "description": "Staff or member with an assigned linked record.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "website": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "name",
+                  "notes",
+                  "website"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/contacts": {
+      "post": {
+        "summary": "Create a directory entry",
+        "description": "Staff.",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "companyId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "phone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "permission": {
+                    "enum": [
+                      "Unknown",
+                      "Permitted",
+                      "Opted out"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "email",
+                  "companyId",
+                  "title",
+                  "phone",
+                  "notes",
+                  "permission"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/contacts/{id}": {
+      "patch": {
+        "summary": "Edit a directory entry",
+        "description": "Staff or member with an assigned linked record.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "phone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "permission": {
+                    "enum": [
+                      "Unknown",
+                      "Permitted",
+                      "Opted out"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "email",
+                  "title",
+                  "phone",
+                  "notes",
+                  "permission"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/reports/analytics": {
+      "get": {
+        "summary": "Report CRM cohorts and weighted estimates",
+        "description": "Member.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "owner",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "stage",
+            "schema": {
+              "enum": [
+                "Qualified",
+                "Proposal",
+                "Negotiation",
+                "Won",
+                "Lost"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currency",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/workspaces/{workspaceId}/reports/export": {
+      "get": {
+        "summary": "Download an audited analytics CSV",
+        "description": "Staff.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "owner",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "stage",
+            "schema": {
+              "enum": [
+                "Qualified",
+                "Proposal",
+                "Negotiation",
+                "Won",
+                "Lost"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currency",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/workspaces/{workspaceId}/forecast/defaults": {
+      "get": {
+        "summary": "Read stage closing probabilities",
+        "description": "Member.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "summary": "Set the open-stage default probabilities",
+        "description": "Owner.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Qualified": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "Proposal": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "Negotiation": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "Qualified",
+                  "Proposal",
+                  "Negotiation"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/leads/{id}/override": {
+      "post": {
+        "summary": "Override the reviewed qualification score with an audit reason",
+        "description": "Assigned representative or staff.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "qualificationId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "score": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "qualificationId",
+                  "score",
+                  "reason"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/leads/{id}/drafts": {
+      "post": {
+        "summary": "Create a manually written draft",
+        "description": "Assigned representative or staff.",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  },
+                  "purpose": {
+                    "type": "string"
+                  },
+                  "tone": {
+                    "type": "string"
+                  },
+                  "channel": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "subject",
+                  "body"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrations/google/callback": {
+      "get": {
+        "summary": "Receive Google OAuth authorization result",
+        "description": "Public.",
+        "responses": {
+          "303": {
+            "description": "Redirect to the application",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "error",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": []
+      }
+    },
+    "/workspaces/{workspaceId}/integrations/google": {
+      "get": {
+        "summary": "Read Google capability and operation status",
+        "description": "Member. Only staff receive connection details.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/workspaces/{workspaceId}/integrations/google/connect": {
+      "post": {
+        "summary": "Start a scoped Google OAuth exchange",
+        "description": "Owner.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "capabilities": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "gmail_read",
+                        "gmail_send",
+                        "calendar"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "capabilities"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/integrations/google/finish": {
+      "post": {
+        "summary": "Consume a one-time OAuth result",
+        "description": "Initiating owner.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "denied": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/integrations/google/settings": {
+      "patch": {
+        "summary": "Set automatic Gmail reply analysis",
+        "description": "Owner.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "analyzeIncoming": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "analyzeIncoming"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/integrations/google/sync": {
+      "post": {
+        "summary": "Queue Gmail synchronization",
+        "description": "Owner.",
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/workspaces/{workspaceId}/integrations/google/disconnect": {
+      "post": {
+        "summary": "Disconnect Google and queue token revocation",
+        "description": "Owner.",
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/workspaces/{workspaceId}/gmail/threads": {
+      "get": {
+        "summary": "List synchronized Gmail threads",
+        "description": "Staff.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/workspaces/{workspaceId}/gmail/threads/{id}": {
+      "get": {
+        "summary": "Read a Gmail thread",
+        "description": "Staff.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/workspaces/{workspaceId}/gmail/threads/{id}/link": {
+      "post": {
+        "summary": "Manually link a Gmail thread to a lead",
+        "description": "Staff.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "leadId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "leadId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/actions/{id}/gmail-deliver": {
+      "post": {
+        "summary": "Queue confirmed delivery of an approved draft version",
+        "description": "Staff with live sending enabled.",
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "recipient": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "subject": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "confirmed": {
+                    "const": true
+                  },
+                  "liveConfirmed": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "recipient",
+                  "subject",
+                  "version",
+                  "confirmed",
+                  "liveConfirmed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/actions/{id}/gmail-status": {
+      "get": {
+        "summary": "Read the Gmail delivery receipt",
+        "description": "Staff.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/workspaces/{workspaceId}/actions/{id}/gmail-reconcile": {
+      "post": {
+        "summary": "Queue a read-only lookup for an uncertain send",
+        "description": "Staff.",
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/workspaces/{workspaceId}/google/meetings": {
+      "get": {
+        "summary": "List CRM calendar meetings",
+        "description": "Staff.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "Queue a confirmed calendar meeting",
+        "description": "Staff.",
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "targetKind": {
+                    "enum": [
+                      "task",
+                      "lead",
+                      "deal"
+                    ]
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "details": {
+                    "type": "object",
+                    "required": [
+                      "title",
+                      "start",
+                      "end",
+                      "timeZone",
+                      "confirmed"
+                    ],
+                    "properties": {
+                      "title": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "start": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "end": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "timeZone": {
+                        "type": "string"
+                      },
+                      "attendees": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "email"
+                        },
+                        "maxItems": 10
+                      },
+                      "confirmed": {
+                        "const": true
+                      },
+                      "invitationsConfirmed": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "targetKind",
+                  "targetId",
+                  "details"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/google/meetings/{id}": {
+      "patch": {
+        "summary": "Queue a confirmed update to an existing meeting",
+        "description": "Staff.",
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "confirmed": {
+                    "const": true
+                  },
+                  "details": {
+                    "type": "object",
+                    "required": [
+                      "title",
+                      "start",
+                      "end",
+                      "timeZone",
+                      "confirmed"
+                    ],
+                    "properties": {
+                      "title": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "start": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "end": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "timeZone": {
+                        "type": "string"
+                      },
+                      "attendees": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "email"
+                        },
+                        "maxItems": 10
+                      },
+                      "confirmed": {
+                        "const": true
+                      },
+                      "invitationsConfirmed": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "version",
+                  "confirmed",
+                  "details"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/google/meetings/{id}/cancel": {
+      "post": {
+        "summary": "Queue a confirmed cancellation",
+        "description": "Staff.",
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "confirmed": {
+                    "const": true
+                  },
+                  "invitationsConfirmed": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "version",
+                  "confirmed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/google/meetings/{id}/retry": {
+      "post": {
+        "summary": "Retry or reconcile a calendar job",
+        "description": "Staff.",
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "confirmed": {
+                    "const": true
+                  },
+                  "invitationsConfirmed": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "version",
+                  "confirmed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/usage": {
+      "get": {
+        "summary": "Read workspace provider usage",
+        "description": "Staff.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/workspaces/{workspaceId}/usage/limit": {
+      "patch": {
+        "summary": "Set the rolling workspace AI allowance",
+        "description": "Owner.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  }
+                },
+                "required": [
+                  "limit"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/operations": {
+      "get": {
+        "summary": "Read queue depth, oldest pending age and failure counts",
+        "description": "Staff.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/privacy/account/export": {
+      "get": {
+        "summary": "Download own account data and private activity",
+        "description": "Signed-in local account.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        }
+      }
+    },
+    "/privacy/account": {
+      "delete": {
+        "summary": "Erase the signed-in local account",
+        "description": "Signed-in local account with an ownership handoff when required.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "confirmation": {
+                    "type": "string"
+                  },
+                  "confirmed": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "confirmation",
+                  "confirmed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/privacy/workspaces": {
+      "get": {
+        "summary": "List the caller?s workspace deletion receipts",
+        "description": "Signed-in local requester.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        }
+      }
+    },
+    "/privacy/workspaces/{id}": {
+      "get": {
+        "summary": "Read the workspace deletion receipt",
+        "description": "Local requester or remaining workspace owner.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Mark a workspace unavailable and enqueue deletion",
+        "description": "Local workspace owner.",
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "confirmation": {
+                    "type": "string"
+                  },
+                  "confirmed": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "confirmation",
+                  "confirmed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/privacy/workspaces/{id}/export": {
+      "get": {
+        "summary": "Download workspace data and private originals",
+        "description": "Local workspace owner.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/workspaces": {
+      "get": {
+        "summary": "List workspace memberships",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a workspace",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "timezone": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/invitations": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Create a one-use invitation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "role"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "enum": [
+                      "manager",
+                      "representative"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/leads": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "summary": "List leads. Query parameters include q, owner, priority, status, sort, cursor and limit.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a lead",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "company",
+                  "email"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "company": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "brief": {
+                    "type": "string"
+                  },
+                  "permission": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/leads/{id}": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read lead, sources, scores, draft versions and tasks",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update lead and confirmed facts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "brief": {
+                    "type": "string"
+                  },
+                  "owner": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "permission": {
+                    "type": "string"
+                  },
+                  "service": {
+                    "type": "string"
+                  },
+                  "budget": {
+                    "type": "number"
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "timeline": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Archive a lead",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/leads/import": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Preview or commit a CSV. Commits need an idempotency key.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "mode",
+                  "csv"
+                ],
+                "properties": {
+                  "mode": {
+                    "enum": [
+                      "preview",
+                      "commit"
+                    ]
+                  },
+                  "csv": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/leads/{id}/review": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Review qualification suggestions",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "qualificationId",
+                  "decisions",
+                  "status"
+                ],
+                "properties": {
+                  "qualificationId": {
+                    "type": "string"
+                  },
+                  "decisions": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "enum": [
+                        "accept",
+                        "reject"
+                      ]
+                    }
+                  },
+                  "status": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/leads/{id}/convert": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Convert a qualified lead to its linked deal",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "amount"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "expectedClose": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/deals": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "summary": "List all accessible deals",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a deal from a qualified lead",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "leadId",
+                  "title",
+                  "amount"
+                ],
+                "properties": {
+                  "leadId": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "expectedClose": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/deals/{id}": {
+      "patch": {
+        "summary": "Update a deal and optionally its closing probability",
+        "description": "Assigned representative or staff. Probability changes require staff and a reason.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required"
+          },
+          "403": {
+            "description": "Operation forbidden"
+          },
+          "404": {
+            "description": "Record or workspace unavailable"
+          },
+          "409": {
+            "description": "Current state or version conflicts with the request"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Quota or rate limit reached"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "expectedClose": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date"
+                  },
+                  "probability": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "probabilityReason": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "version"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read the deal and its stage history",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/deals/{id}/stage": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "patch": {
+        "summary": "Move a deal. Closing and reopening require a reason.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "stage",
+                  "version"
+                ],
+                "properties": {
+                  "stage": {
+                    "enum": [
+                      "Qualified",
+                      "Proposal",
+                      "Negotiation",
+                      "Won",
+                      "Lost"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/tasks": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "summary": "List follow-up tasks",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a follow-up task",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "due",
+                  "priority"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "due": {
+                    "type": "string"
+                  },
+                  "priority": {
+                    "type": "string"
+                  },
+                  "leadId": {
+                    "type": "string"
+                  },
+                  "dealId": {
+                    "type": "string"
+                  },
+                  "owner": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/tasks/{id}": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "patch": {
+        "summary": "Update, complete or reopen a task",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "completed": {
+                    "type": "boolean"
+                  },
+                  "owner": {
+                    "type": "string"
+                  },
+                  "due": {
+                    "type": "string"
+                  },
+                  "priority": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/ai/qualify": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Queue a qualification job",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "leadId"
+                ],
+                "properties": {
+                  "leadId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/ai/drafts": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Queue an outreach or proposal draft",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "leadId"
+                ],
+                "properties": {
+                  "leadId": {
+                    "type": "string"
+                  },
+                  "purpose": {
+                    "type": "string"
+                  },
+                  "tone": {
+                    "type": "string"
+                  },
+                  "channel": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/activities": {
+      "parameters": [
+        { "name": "workspaceId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "get": {
+        "summary": "List visible inbox activities",
+        "responses": { "200": { "description": "Inbox activities with message direction and timestamp where recorded" } }
+      },
+      "post": {
+        "summary": "Record a manual conversation linked to a lead",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["leadId", "title", "body"],
+            "dependentRequired": { "direction": ["occurredAt"], "occurredAt": ["direction"] },
+            "properties": {
+              "leadId": { "type": "string", "format": "uuid" },
+              "title": { "type": "string", "maxLength": 250 },
+              "body": { "type": "string", "maxLength": 30000 },
+              "direction": { "enum": ["Incoming", "Outgoing"] },
+              "occurredAt": { "type": "string", "format": "date-time" }
+            }
+          } } }
+        },
+        "responses": { "201": { "description": "Recorded activity" }, "404": { "description": "Lead unavailable" }, "422": { "description": "Invalid conversation" } }
+      }
+    },
+    "/workspaces/{workspaceId}/activities/{id}/reply-analysis": {
+      "parameters": [
+        { "name": "workspaceId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+        { "name": "id", "in": "path", "required": true, "description": "Incoming activity ID", "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "get": {
+        "summary": "Read the reply review, current outreach permission and supported opt-out quote",
+        "responses": { "200": { "description": "Reply review state" }, "404": { "description": "Incoming activity unavailable" } }
+      },
+      "post": {
+        "summary": "Enqueue analysis of the incoming activity",
+        "parameters": [{ "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "type": "string", "maxLength": 120 } }],
+        "responses": { "202": { "description": "Analysis job ID" }, "404": { "description": "Incoming activity unavailable" }, "429": { "description": "AI quota reached" } }
+      }
+    },
+    "/workspaces/{workspaceId}/activities/{id}/reply-analysis/review": {
+      "parameters": [
+        { "name": "workspaceId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+        { "name": "id", "in": "path", "required": true, "description": "Incoming activity ID", "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "post": {
+        "summary": "Apply selected suggestions to the lead using the reviewed snapshot version",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["jobId", "version", "fields"],
+            "properties": {
+              "jobId": { "type": "string", "format": "uuid" },
+              "version": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+              "fields": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "enum": ["requirements", "budget", "timeline", "objections"] } }
+            }
+          } } }
+        },
+        "responses": { "200": { "description": "Updated lead ID" }, "404": { "description": "Incoming activity or analysis unavailable" }, "409": { "description": "Stale snapshot or conflicting review" }, "422": { "description": "Unsupported update" } }
+      }
+    },
+    "/workspaces/{workspaceId}/activities/{id}/opt-out": {
+      "parameters": [
+        { "name": "workspaceId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+        { "name": "id", "in": "path", "required": true, "description": "Incoming activity ID", "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "post": {
+        "summary": "Confirm an incoming reply's opt-out recommendation",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["confirmed"],
+            "properties": { "confirmed": { "const": true } }
+          } } }
+        },
+        "responses": {
+          "200": { "description": "Contact ID and saved Opted out permission, including retries" },
+          "404": { "description": "Incoming activity unavailable in this workspace or assignment" },
+          "422": { "description": "Missing confirmation or supported opt-out request" }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/jobs/{id}": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read job state, failure message and result ID",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/jobs/{id}/retry": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Requeue a failed job",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/drafts/{id}": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read one outreach version",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Save a new draft version",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "subject",
+                  "body"
+                ],
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/actions/{id}/approve": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Approve the exact current version",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "recipient",
+                  "subject",
+                  "version"
+                ],
+                "properties": {
+                  "recipient": {
+                    "type": "string"
+                  },
+                  "subject": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/actions/{id}/deliver": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Confirm simulated delivery of the current approved version",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "recipient",
+                  "subject",
+                  "version",
+                  "confirmed"
+                ],
+                "properties": {
+                  "recipient": {
+                    "type": "string"
+                  },
+                  "subject": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "integer"
+                  },
+                  "confirmed": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/reports/summary": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Workspace report. Optional from, to and currency query parameters.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/documents": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "summary": "List private workspace sources and indexing state",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      },
+      "post": {
+        "summary": "Stage a private PDF, TXT, or Markdown upload for indexing",
+        "parameters": [
+          { "name": "X-Document-Name", "in": "header", "description": "URI-encoded filename, required for binary uploads", "schema": { "type": "string" } },
+          { "name": "X-Document-Visibility", "in": "header", "schema": { "enum": ["workspace","staff"] } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": { "schema": { "type": "string", "format": "binary" } },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "body"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  },
+                  "visibility": {
+                    "enum": ["workspace","staff"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": { "description": "Document ID and duplicate flag" },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/documents/{id}": {
+      "parameters": [
+        { "name": "workspaceId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "patch": {
+        "summary": "Change the document's visibility",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["visibility"], "properties": { "visibility": { "enum": ["workspace","staff"] } }
+        } } } },
+        "responses": { "200": { "description": "Updated document ID" }, "403": { "description": "Staff access required" }, "404": { "description": "Document unavailable" }, "409": { "description": "Matching document exists with the selected access" } }
+      },
+      "delete": {
+        "summary": "Suppress retrieval and queue removal of the original file and index",
+        "responses": { "202": { "description": "Removal queued" }, "403": { "description": "Staff access required" }, "404": { "description": "Document unavailable" } }
+      }
+    },
+    "/workspaces/{workspaceId}/documents/{id}/retry": {
+      "parameters": [
+        { "name": "workspaceId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "post": {
+        "summary": "Queue reindexing of an indexed or failed document",
+        "responses": { "202": { "description": "Reindexing queued" }, "403": { "description": "Staff access required" }, "409": { "description": "Document cannot be reindexed in its current state" } }
+      }
+    },
+    "/workspaces/{workspaceId}/knowledge/search": {
+      "get": {
+        "summary": "Find accessible passages with vector and keyword search",
+        "parameters": [
+          { "name": "workspaceId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "q", "in": "query", "required": true, "schema": { "type": "string", "minLength": 2, "maxLength": 400 } },
+          { "name": "details", "in": "query", "schema": { "type": "string", "enum": ["1"] }, "description": "Return passages with an optional keyword fallback warning." }
+        ],
+        "responses": { "200": { "description": "Ranked document passages and citation metadata" } }
+      }
+    },
+    "/workspaces/{workspaceId}/documents/{id}/chunks/{part}": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "part",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read one cited passage and its page metadata",
+        "parameters": [
+          { "name": "revision", "in": "query", "schema": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/ai/chat": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Use scoped CRM and knowledge tools and optionally create a reviewable suggestion",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "question"
+                ],
+                "properties": {
+                  "question": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/rules": {
+      "parameters": [
+        {
+          "name": "workspaceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "summary": "List rules, run history and AI usage",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create an automation rule",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "trigger",
+                  "action"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "trigger": {
+                    "type": "string"
+                  },
+                  "action": {
+                    "type": "string"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "threshold": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Workspace or record unavailable"
+          },
+          "409": {
+            "description": "Conflicting request or version"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/assistant/turns": {
+      "parameters": [
+        { "name": "workspaceId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "get": {
+        "summary": "List the signed-in member's recent assistant turns and decisions",
+        "responses": { "200": { "description": "Recent turns with accessible CRM and document citations" }, "404": { "description": "Workspace unavailable" } }
+      }
+    },
+    "/workspaces/{workspaceId}/assistant/turns/{id}": {
+      "parameters": [
+        { "name": "workspaceId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "get": {
+        "summary": "Open a private assistant turn or workflow recommendation",
+        "responses": { "200": { "description": "One accessible turn with review status" }, "404": { "description": "Turn unavailable to the signed-in member" } }
+      }
+    },
+    "/workspaces/{workspaceId}/rules": {
+      "parameters": [
+        { "name": "workspaceId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "get": {
+        "summary": "List rules and recent per-action workflow results",
+        "responses": { "200": { "description": "Rule definitions, run history, and AI usage" }, "403": { "description": "Owner or manager access required" } }
+      },
+      "post": {
+        "summary": "Create a versioned workflow rule",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["name","trigger","conditions","actions","enabled"],
+          "properties": {
+            "name": { "type": "string" },
+            "trigger": { "enum": ["Lead qualification completed","Lead priority changed","Deal stage changed","Task due","Conversation analysis completed","Outreach opt-out"] },
+            "conditions": { "type": "array", "maxItems": 6, "items": { "type": "object", "required": ["field","op","value"] } },
+            "actions": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "type": "object", "required": ["type"] } },
+            "enabled": { "type": "boolean" }
+          }
+        } } } },
+        "responses": { "200": { "description": "Rule ID and version" }, "403": { "description": "Owner access required" }, "422": { "description": "Invalid trigger, condition, or action" } }
+      }
+    },
+    "/workspaces/{workspaceId}/rules/{id}": {
+      "parameters": [
+        { "name": "workspaceId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "put": {
+        "summary": "Save a new rule version, including enable or disable changes",
+        "requestBody": { "required": true, "description": "Complete rule definition with an optional expectedVersion for concurrency control", "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "200": { "description": "Rule ID and new version" }, "403": { "description": "Owner access required" }, "409": { "description": "The rule version changed" } }
+      }
+    },
+    "/workspaces/{workspaceId}/rules/{id}/versions": {
+      "parameters": [
+        { "name": "workspaceId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "get": { "summary": "List recent immutable rule definitions", "responses": { "200": { "description": "Rule version history" }, "403": { "description": "Owner or manager access required" } } }
+    },
+    "/workspaces/{workspaceId}/runs/{id}/retry": {
+      "parameters": [
+        { "name": "workspaceId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "post": { "summary": "Requeue only failed actions for an eligible run", "responses": {
+        "202": { "description": "Failed actions requeued" }, "403": { "description": "Owner access required" }, "409": { "description": "Run is ineligible or has no eligible failures" }
+      } }
+    },
+    "/workspaces/{workspaceId}/assistant/actions/{id}": {
+      "parameters": [
+        { "name": "workspaceId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "post": {
+        "summary": "Confirm or reject a saved assistant suggestion",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "oneOf": [
+            { "type": "object", "required": ["decision","confirmed"], "properties": { "decision": { "const": "confirm" }, "confirmed": { "const": true } }, "additionalProperties": false },
+            { "type": "object", "required": ["decision"], "properties": { "decision": { "const": "reject" } }, "additionalProperties": false }
+          ]
+        } } } },
+        "responses": {
+          "200": { "description": "Saved decision, including a repeat of the same decision" },
+          "404": { "description": "Workspace, suggestion, or target unavailable" },
+          "409": { "description": "Record changed or a different decision has already been saved" },
+          "422": { "description": "Missing confirmation or invalid business input" }
+        }
+      }
+    }
+  }
+}

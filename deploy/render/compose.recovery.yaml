@@ -1,0 +1,28 @@
+services:
+  db:
+    volumes:
+      - storage:/recovery/source:ro
+      - storage-restore:/recovery/restored
+  storage-restore:
+    profiles: ["restore"]
+    image: supabase/storage-api:v1.51.0
+    ports:
+      - "127.0.0.1:56435:5000"
+    environment:
+      DATABASE_URL: postgres://postgres:leadforge_local@db:5432/leadforge_restore
+      DB_INSTALL_ROLES: "true"
+      AUTH_JWT_SECRET: leadforge-local-development-signing-secret-only
+      AUTH_JWT_ALGORITHM: HS256
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      UPLOAD_FILE_SIZE_LIMIT: "8388608"
+      UPLOAD_FILE_SIZE_LIMIT_STANDARD: "8388608"
+    volumes:
+      - storage-restore:/var/lib/storage
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:5000/status').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+volumes:
+  storage-restore:

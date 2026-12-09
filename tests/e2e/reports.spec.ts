@@ -1,0 +1,34 @@
+import { expect,test } from '@playwright/test';
+
+test('filters and exports the report, and reviews forecast defaults with a keyboard',async({page},info)=>{
+  const phone=info.project.name==='phone';
+  await page.goto('/');
+  await page.getByRole('button',{name:'Explore interactive demo'}).click();
+  await expect(page.getByRole('heading',{name:'Sales overview'})).toBeVisible();
+  if(phone) await page.getByRole('button',{name:'Open workspace menu'}).click();
+  await page.getByRole('button',{name:'Demo Agency Sales workspace'}).click();
+  await page.getByRole('button',{name:'Demo Agency '+process.env.LEADFORGE_QA_SUFFIX+' '+info.project.name,exact:true}).click();
+  if(phone) await page.getByRole('button',{name:'Open workspace menu'}).click();
+  await page.getByRole('navigation',{name:'Workspace navigation'}).getByRole('link',{name:'Reports'}).click();
+  await expect(page.getByRole('heading',{name:'Reports',exact:true})).toBeVisible();
+  await expect(page.getByRole('region',{name:'Sales by currency'}).getByRole('rowheader',{name:'USD'})).toBeVisible();
+  const currency=page.getByRole('combobox',{name:'Currency',exact:true});
+  await currency.selectOption('USD',{timeout:5000});
+  const apply=page.getByRole('button',{name:'Apply filters'});
+  await currency.focus();
+  await page.keyboard.press('Tab');
+  await expect(apply).toBeFocused();
+  await page.keyboard.press('Enter');
+  const editor=page.getByRole('button',{name:'Edit stage probabilities'});
+  await editor.focus();
+  await page.keyboard.press('Enter');
+  const overlay=page.getByRole('dialog',{name:'Edit stage probabilities'});
+  await expect(overlay.getByLabel('Qualified probability (%)')).toHaveValue('30');
+  await page.keyboard.press('Escape');
+  await expect(overlay).toHaveCount(0);
+  await expect(editor).toBeFocused();
+  const file=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export CSV'}).click();
+  expect((await file).suggestedFilename()).toMatch(/^leadforge-report-.*\.csv$/);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

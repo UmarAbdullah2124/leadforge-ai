@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# Apply only after the demo project and its database roles are ready.
+previews:
+  generation: "off"
+
+services:
+  - type: web
+    name: leadforge-demo-web
+    runtime: node
+    region: singapore
+    plan: 0.5c-512mb
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start:api
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.1"
+      - key: NODE_ENV
+        value: production
+      - key: HOSTED_DEMO
+        value: "true"
+      - key: LOCAL_DEMO
+        value: "false"
+      - key: AI_PROVIDER
+        value: sample
+      - key: SERVE_WEB
+        value: "true"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_CA_BASE64
+        sync: false
+
+  - type: worker
+    name: leadforge-demo-worker
+    runtime: node
+    region: singapore
+    plan: 0.5c-512mb
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev && npm run typecheck
+    startCommand: npm run start:worker
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.1"
+      - key: NODE_ENV
+        value: production
+      - key: HOSTED_DEMO
+        value: "true"
+      - key: LOCAL_DEMO
+        value: "false"
+      - key: AI_PROVIDER
+        value: sample
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_CA_BASE64
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: leadforge-demo-queue
+          property: connectionString
+
+  - type: keyvalue
+    name: leadforge-demo-queue
+    region: singapore
+    plan: 256mb
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+    persistenceMode: journal-snapshot

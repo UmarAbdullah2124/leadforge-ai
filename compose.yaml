@@ -1,0 +1,91 @@
+name: leadforge-ai
+services:
+  db:
+    build:
+      context: ./deploy/postgres
+    image: leadforge-postgres:16
+    ports:
+      - "127.0.0.1:55432:5432"
+    environment:
+      POSTGRES_PASSWORD: leadforge_local
+      POSTGRES_DB: leadforge
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ${LEADFORGE_DB_BOOTSTRAP:-./supabase/local-bootstrap.sql}:/docker-entrypoint-initdb.d/001-auth.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U postgres -d leadforge"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+  auth:
+    image: supabase/gotrue:v2.177.0
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:55431:9999"
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:9999/health]
+      interval: 2s
+      timeout: 5s
+      retries: 25
+    environment:
+      GOTRUE_API_HOST: "0.0.0.0"
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://localhost:5173/auth/v1
+      GOTRUE_SITE_URL: http://localhost:5173
+      GOTRUE_URI_ALLOW_LIST: http://localhost:5173/**,http://127.0.0.1:5173/**
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://postgres:leadforge_local@db:5432/leadforge?sslmode=disable
+      GOTRUE_DB_NAMESPACE: auth
+      GOTRUE_JWT_SECRET: leadforge-local-development-signing-secret-only
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      GOTRUE_MAILER_ALLOW_UNVERIFIED_EMAIL_SIGN_INS: "false"
+      GOTRUE_SMTP_HOST: mail
+      GOTRUE_SMTP_PORT: 1025
+      GOTRUE_SMTP_MAX_FREQUENCY: 1s
+      GOTRUE_SMTP_ADMIN_EMAIL: auth@leadforge.example.test
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
+  mail:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:58025:8025"
+  storage:
+    image: supabase/storage-api:v1.51.0
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:55434:5000"
+    environment:
+      DATABASE_URL: postgres://postgres:leadforge_local@db:5432/leadforge
+      DB_INSTALL_ROLES: "true"
+      AUTH_JWT_SECRET: leadforge-local-development-signing-secret-only
+      AUTH_JWT_ALGORITHM: HS256
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      UPLOAD_FILE_SIZE_LIMIT: "8388608"
+      UPLOAD_FILE_SIZE_LIMIT_STANDARD: "8388608"
+    volumes:
+      - storage:/var/lib/storage
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:5000/status').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 5s
+      retries: 25
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:56379:6379"
+    volumes:
+      - redis:/data
+volumes:
+  db:
+  redis:
+  storage:

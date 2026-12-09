@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# Reference only. A Blueprint sync can create billable resources.
+previews:
+  generation: "off"
+
+envVarGroups:
+  - name: leadforge-portfolio-runtime
+    envVars:
+      - key: NODE_VERSION
+        value: "24.16.0"
+      - key: NODE_ENV
+        value: production
+      - key: HOSTED_DEMO
+        value: "true"
+      - key: PUBLIC_DEMO
+        value: "true"
+      - key: LOCAL_DEMO
+        value: "false"
+      - key: AI_PROVIDER
+        value: sample
+      - key: EMBEDDING_PROVIDER
+        value: sample
+      - key: GOOGLE_LIVE_OUTREACH
+        value: "false"
+      - key: GOOGLE_LIVE_INVITES
+        value: "false"
+      - key: DEMO_TTL_MINUTES
+        value: "120"
+      - key: DEMO_PER_IP_HOUR
+        value: "5"
+      - key: DEMO_MAX_WORKSPACES
+        value: "30"
+      - key: DEMO_TRUST_PROXY_HOPS
+        value: "1"
+
+services:
+  - type: web
+    name: leadforge-portfolio-api
+    runtime: node
+    region: singapore
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev && npm run typecheck
+    startCommand: npm run start:api
+    healthCheckPath: /api/v1/health/ready
+    envVars:
+      - fromGroup: leadforge-portfolio-runtime
+      - key: SERVE_WEB
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_ORIGIN
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_DEMO_AUTH_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_SERVICE_KEY
+        sync: false
+      - key: DATABASE_CA_BASE64
+        sync: false
+      - key: DEMO_PROVISIONER_DATABASE_URL
+        sync: false
+      - key: DEMO_RATE_SECRET
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: leadforge-portfolio-queue
+          property: connectionString
+
+  - type: worker
+    name: leadforge-portfolio-worker
+    runtime: node
+    region: singapore
+    plan: 0.5c-512mb
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev && npm run typecheck
+    startCommand: npm run start:worker
+    envVars:
+      - fromGroup: leadforge-portfolio-runtime
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_ORIGIN
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_DEMO_AUTH_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_SERVICE_KEY
+        sync: false
+      - key: DATABASE_CA_BASE64
+        sync: false
+      - key: DEMO_PROVISIONER_DATABASE_URL
+        sync: false
+      - key: DEMO_RATE_SECRET
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: leadforge-portfolio-queue
+          property: connectionString
+
+  - type: keyvalue
+    name: leadforge-portfolio-queue
+    region: singapore
+    plan: 256mb
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+    persistenceMode: journal-snapshot

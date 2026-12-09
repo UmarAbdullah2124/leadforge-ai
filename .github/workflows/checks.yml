@@ -1,0 +1,67 @@
+name: LeadForge checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AI_PROVIDER: sample
+      EMBEDDING_PROVIDER: sample
+      GOOGLE_LIVE_OUTREACH: "false"
+      GOOGLE_LIVE_INVITES: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run eval:ai -- --holdout
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Verify against local Docker
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          mkdir -p .local/ci
+          docker compose up -d --wait --wait-timeout 90
+          npm run db:migrate
+          npm run db:seed
+          node --import tsx apps/api/src/server.ts >.local/ci/api.log 2>&1 &
+          api=$!
+          node --import tsx apps/worker/src/worker.ts >.local/ci/worker.log 2>&1 &
+          worker=$!
+          npm run dev:web >.local/ci/web.log 2>&1 &
+          web=$!
+          trap 'kill "$api" "$worker" "$web" 2>/dev/null || true' EXIT
+          curl -fsS --retry 30 --retry-delay 1 --retry-connrefused localhost:5173/api/v1/health/ready
+          npm run test:api
+          npm run test:e2e
+      - name: Verify public demo and hosted roles locally
+        run: npm run test:hosted-demo
+      - name: Save synthetic diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: local-checks
+          path: |
+            .local/ci/*.log
+            test-results/
+          if-no-files-found: ignore
+          include-hidden-files: true
+          retention-days: 7
+      - name: Stop disposable Docker stack
+        if: always()
+        run: docker compose down -v

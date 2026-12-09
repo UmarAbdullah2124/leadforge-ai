@@ -1,0 +1,1 @@
+{"name":"@leadforge/worker","private":true,"type":"module","dependencies":{"mailparser":"3.15.2","pdfjs-dist":"5.4.624"}}

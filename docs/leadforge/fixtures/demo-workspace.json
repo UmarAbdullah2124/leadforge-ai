@@ -1,0 +1,1568 @@
+{
+  "purpose": "Synthetic implementation and test fixture. Map the stable keys to deterministic database IDs. Dates are sample local calendar dates. This is a reference dataset, not a migration.",
+  "asOf": "2026-11-24",
+  "timeZone": "Asia/Karachi",
+  "reportWindow": {
+    "from": "2026-11-01",
+    "through": "2026-11-24",
+    "currency": "USD"
+  },
+  "workspace": {
+    "key": "demoAgency",
+    "name": "Demo Agency",
+    "members": [
+      {
+        "key": "umar",
+        "name": "Umar Abdullah",
+        "role": "owner",
+        "localTestEmail": "umar.demo@example.test"
+      },
+      {
+        "key": "sara",
+        "name": "Sara Malik",
+        "role": "manager",
+        "localTestEmail": "sara.demo@example.test"
+      },
+      {
+        "key": "noah",
+        "name": "Noah Rivera",
+        "role": "representative",
+        "localTestEmail": "noah.demo@example.test"
+      }
+    ]
+  },
+  "secondWorkspace": {
+    "key": "second-studio",
+    "name": "Second Studio",
+    "members": [
+      {
+        "key": "beta-owner",
+        "name": "Ellis Lane",
+        "role": "owner",
+        "localTestEmail": "owner.second@example.test"
+      }
+    ],
+    "sampleLead": {
+      "key": "beta-horizon",
+      "contactName": "Maya Chen",
+      "company": "Horizon Commerce",
+      "email": "maya.horizon@example.com",
+      "brief": "Separate workspace record for visibility tests."
+    }
+  },
+  "scoringPolicy": {
+    "version": "1.0",
+    "factors": [
+      {
+        "name": "Budget fit",
+        "weightPercent": 25
+      },
+      {
+        "name": "Service fit",
+        "weightPercent": 25
+      },
+      {
+        "name": "Buying intent",
+        "weightPercent": 20
+      },
+      {
+        "name": "Engagement",
+        "weightPercent": 15
+      },
+      {
+        "name": "Urgency",
+        "weightPercent": 15
+      }
+    ],
+    "missingFactorDefault": 50
+  },
+  "dealsPolicy": [
+    {
+      "stage": "Qualified",
+      "defaultProbability": 0.3
+    },
+    {
+      "stage": "Proposal",
+      "defaultProbability": 0.55
+    },
+    {
+      "stage": "Negotiation",
+      "defaultProbability": 0.8
+    },
+    {
+      "stage": "Won",
+      "defaultProbability": 1
+    },
+    {
+      "stage": "Lost",
+      "defaultProbability": 0
+    }
+  ],
+  "briefs": [
+    {
+      "key": "brief-horizon",
+      "lead": "horizon",
+      "source": "prospect brief",
+      "text": "We need a website redesign for USD 4,000 within six weeks. Please send a proposal."
+    },
+    {
+      "key": "brief-forma",
+      "lead": "forma",
+      "source": "prospect brief",
+      "text": "Our studio has USD 12,000 for a customer portal. Can we review an approach before the end of December?"
+    },
+    {
+      "key": "brief-orbit",
+      "lead": "orbit",
+      "source": "prospect brief",
+      "text": "We have USD 8,500 for a CRM integration. Our operations lead can meet this month."
+    },
+    {
+      "key": "brief-lumen",
+      "lead": "lumen",
+      "source": "prospect brief",
+      "text": "We are exploring product research. I need to confirm the budget with finance."
+    },
+    {
+      "key": "brief-field",
+      "lead": "field",
+      "source": "prospect brief",
+      "text": "We need help planning a design system. Could you share your process?"
+    },
+    {
+      "key": "brief-relay",
+      "lead": "relay",
+      "source": "prospect brief",
+      "text": "We may need a workshop next quarter. Funding is still under review."
+    },
+    {
+      "key": "brief-atlas",
+      "lead": "atlas",
+      "source": "prospect brief",
+      "text": "We have approved a USD 18,000 member portal and would like a delivery plan."
+    },
+    {
+      "key": "brief-peak",
+      "lead": "peak",
+      "source": "prospect brief",
+      "text": "We want a new B2B storefront for USD 24,000. The purchasing team has signed off."
+    },
+    {
+      "key": "brief-arbor",
+      "lead": "arbor",
+      "source": "prospect brief",
+      "text": "We can allocate USD 14,500 to our operations dashboard. We would like a proposal."
+    },
+    {
+      "key": "brief-frame",
+      "lead": "frame",
+      "source": "prospect brief",
+      "text": "We have USD 28,000 to rebuild our platform. We are reviewing your scope."
+    },
+    {
+      "key": "brief-juniper",
+      "lead": "juniper",
+      "source": "prospect brief",
+      "text": "We have budgeted USD 11,000 for mobile strategy. Can we agree the milestones?"
+    },
+    {
+      "key": "brief-vesper",
+      "lead": "vesper",
+      "source": "prospect brief",
+      "text": "Please scope a USD 9,000 product discovery engagement."
+    },
+    {
+      "key": "brief-cove",
+      "lead": "cove",
+      "source": "prospect brief",
+      "text": "We approved USD 22,500 for patient intake redesign."
+    },
+    {
+      "key": "brief-beam",
+      "lead": "beam",
+      "source": "prospect brief",
+      "text": "Our USD 14,000 partner portal is ready for delivery."
+    },
+    {
+      "key": "brief-echo",
+      "lead": "echo",
+      "source": "prospect brief",
+      "text": "We are comparing proposals for an USD 8,000 automation project."
+    },
+    {
+      "key": "brief-sable",
+      "lead": "sable",
+      "source": "prospect brief",
+      "text": "We need an internal tool for scheduling field teams."
+    },
+    {
+      "key": "brief-north",
+      "lead": "north",
+      "source": "prospect brief",
+      "text": "We would like to start our USD 10,000 analytics project in December."
+    },
+    {
+      "key": "brief-moss",
+      "lead": "moss",
+      "source": "prospect brief",
+      "text": "We are gathering options for managing our content operations."
+    }
+  ],
+  "activities": [
+    {
+      "key": "log1",
+      "lead": "horizon",
+      "title": "Proposal requested",
+      "body": "We need a website redesign for USD 4,000 within six weeks. Please send a proposal.",
+      "source": "Incoming email",
+      "date": "2026-11-23"
+    },
+    {
+      "key": "log2",
+      "lead": "horizon",
+      "title": "Discovery call attended",
+      "body": "Maya attended a 20-minute discovery call. Sign-off contact still to confirm.",
+      "source": "Manual",
+      "date": "2026-11-19"
+    },
+    {
+      "key": "log3",
+      "lead": "horizon",
+      "title": "Lead created",
+      "body": "Referral imported by Umar Abdullah.",
+      "source": "Manual",
+      "date": "2026-11-17"
+    },
+    {
+      "key": "engagement-orbit",
+      "lead": "orbit",
+      "title": "Discovery follow-up",
+      "body": "Amara Okafor replied to the agency's discovery questions. The sales owner recorded a follow-up exchange.",
+      "source": "Manual",
+      "date": "2026-11-15"
+    },
+    {
+      "key": "schedule-lumen",
+      "lead": "lumen",
+      "title": "Timing discussed",
+      "body": "The prospect has time to explore options and has not set a firm deadline.",
+      "source": "Manual",
+      "date": "2026-11-19"
+    },
+    {
+      "key": "engagement-relay",
+      "lead": "relay",
+      "title": "Discovery follow-up",
+      "body": "Owen Ross replied to the agency's discovery questions. The sales owner recorded a follow-up exchange.",
+      "source": "Manual",
+      "date": "2026-11-03"
+    },
+    {
+      "key": "engagement-atlas",
+      "lead": "atlas",
+      "title": "Discovery follow-up",
+      "body": "Sara Kim replied to the agency's discovery questions. The sales owner recorded a follow-up exchange.",
+      "source": "Manual",
+      "date": "2026-10-12"
+    },
+    {
+      "key": "schedule-atlas",
+      "lead": "atlas",
+      "title": "Timeline confirmed",
+      "body": "Sara Kim gave the target timeline as December.",
+      "source": "Manual",
+      "date": "2026-10-12"
+    },
+    {
+      "key": "engagement-peak",
+      "lead": "peak",
+      "title": "Discovery follow-up",
+      "body": "Elias Noor replied to the agency's discovery questions. The sales owner recorded a follow-up exchange.",
+      "source": "Manual",
+      "date": "2026-10-20"
+    },
+    {
+      "key": "schedule-peak",
+      "lead": "peak",
+      "title": "Timeline confirmed",
+      "body": "Elias Noor gave the target timeline as December.",
+      "source": "Manual",
+      "date": "2026-10-20"
+    },
+    {
+      "key": "engagement-arbor",
+      "lead": "arbor",
+      "title": "Discovery follow-up",
+      "body": "Zoe Reed replied to the agency's discovery questions. The sales owner recorded a follow-up exchange.",
+      "source": "Manual",
+      "date": "2026-11-04"
+    },
+    {
+      "key": "schedule-arbor",
+      "lead": "arbor",
+      "title": "Timeline confirmed",
+      "body": "Zoe Reed gave the target timeline as November.",
+      "source": "Manual",
+      "date": "2026-11-04"
+    },
+    {
+      "key": "engagement-frame",
+      "lead": "frame",
+      "title": "Discovery follow-up",
+      "body": "Idris Ali replied to the agency's discovery questions. The sales owner recorded a follow-up exchange.",
+      "source": "Manual",
+      "date": "2026-10-08"
+    },
+    {
+      "key": "schedule-frame",
+      "lead": "frame",
+      "title": "Timeline confirmed",
+      "body": "Idris Ali gave the target timeline as November.",
+      "source": "Manual",
+      "date": "2026-10-08"
+    },
+    {
+      "key": "engagement-juniper",
+      "lead": "juniper",
+      "title": "Discovery follow-up",
+      "body": "Nora Ellis replied to the agency's discovery questions. The sales owner recorded a follow-up exchange.",
+      "source": "Manual",
+      "date": "2026-11-01"
+    },
+    {
+      "key": "schedule-juniper",
+      "lead": "juniper",
+      "title": "Timeline confirmed",
+      "body": "Nora Ellis gave the target timeline as November.",
+      "source": "Manual",
+      "date": "2026-11-01"
+    },
+    {
+      "key": "engagement-vesper",
+      "lead": "vesper",
+      "title": "Discovery follow-up",
+      "body": "Ren Cole replied to the agency's discovery questions. The sales owner recorded a follow-up exchange.",
+      "source": "Manual",
+      "date": "2026-11-07"
+    },
+    {
+      "key": "schedule-vesper",
+      "lead": "vesper",
+      "title": "Timeline confirmed",
+      "body": "Ren Cole gave the target timeline as December.",
+      "source": "Manual",
+      "date": "2026-11-07"
+    },
+    {
+      "key": "engagement-cove",
+      "lead": "cove",
+      "title": "Discovery follow-up",
+      "body": "Isla Evans replied to the agency's discovery questions. The sales owner recorded a follow-up exchange.",
+      "source": "Manual",
+      "date": "2026-10-19"
+    },
+    {
+      "key": "schedule-cove",
+      "lead": "cove",
+      "title": "Timeline confirmed",
+      "body": "Isla Evans gave the target timeline as November.",
+      "source": "Manual",
+      "date": "2026-10-19"
+    },
+    {
+      "key": "engagement-beam",
+      "lead": "beam",
+      "title": "Discovery follow-up",
+      "body": "Tom Diaz replied to the agency's discovery questions. The sales owner recorded a follow-up exchange.",
+      "source": "Manual",
+      "date": "2026-10-28"
+    },
+    {
+      "key": "schedule-beam",
+      "lead": "beam",
+      "title": "Timeline confirmed",
+      "body": "Tom Diaz gave the target timeline as November.",
+      "source": "Manual",
+      "date": "2026-10-28"
+    },
+    {
+      "key": "engagement-echo",
+      "lead": "echo",
+      "title": "Discovery follow-up",
+      "body": "Ava Ford replied to the agency's discovery questions. The sales owner recorded a follow-up exchange.",
+      "source": "Manual",
+      "date": "2026-11-02"
+    },
+    {
+      "key": "schedule-echo",
+      "lead": "echo",
+      "title": "Timeline confirmed",
+      "body": "Ava Ford gave the target timeline as November.",
+      "source": "Manual",
+      "date": "2026-11-02"
+    },
+    {
+      "key": "engagement-north",
+      "lead": "north",
+      "title": "Discovery follow-up",
+      "body": "Lina Cruz replied to the agency's discovery questions. The sales owner recorded a follow-up exchange.",
+      "source": "Manual",
+      "date": "2026-11-08"
+    },
+    {
+      "key": "engagement-moss",
+      "lead": "moss",
+      "title": "Discovery follow-up",
+      "body": "Jules Hart replied to the agency's discovery questions. The sales owner recorded a follow-up exchange.",
+      "source": "Manual",
+      "date": "2026-10-18"
+    }
+  ],
+  "leads": [
+    {
+      "key": "horizon",
+      "contactName": "Maya Chen",
+      "company": "Horizon Commerce",
+      "title": "Head of growth",
+      "email": "maya.horizon@example.com",
+      "owner": "umar",
+      "source": "Referral",
+      "status": "Qualified",
+      "permission": "Permitted",
+      "created": "2026-11-17",
+      "service": "Website redesign",
+      "budget": 4000,
+      "currency": "USD",
+      "timeline": "Six weeks",
+      "brief": "brief-horizon",
+      "factorValues": [
+        85,
+        95,
+        80,
+        60,
+        90
+      ],
+      "evidence": [
+        {
+          "source": "brief-horizon",
+          "excerpt": "USD 4,000"
+        },
+        {
+          "source": "brief-horizon",
+          "excerpt": "website redesign"
+        },
+        {
+          "source": "brief-horizon",
+          "excerpt": "Please send a proposal"
+        },
+        {
+          "source": "log2",
+          "excerpt": "Maya attended a 20-minute discovery call"
+        },
+        {
+          "source": "brief-horizon",
+          "excerpt": "within six weeks"
+        }
+      ],
+      "missingInformation": "Final sign-off contact",
+      "linkedDeal": null
+    },
+    {
+      "key": "forma",
+      "contactName": "Theo Brooks",
+      "company": "Forma Studio",
+      "title": "Founder",
+      "email": "theo.forma@example.com",
+      "owner": "sara",
+      "source": "Website",
+      "status": "Contacted",
+      "permission": "Permitted",
+      "created": "2026-11-12",
+      "service": "Customer portal",
+      "budget": 12000,
+      "currency": "USD",
+      "timeline": "End of December",
+      "brief": "brief-forma",
+      "factorValues": [
+        85,
+        90,
+        85,
+        null,
+        70
+      ],
+      "evidence": [
+        {
+          "source": "brief-forma",
+          "excerpt": "Our studio has USD 12,000 for a customer portal. Can we review an approach before the end of December?"
+        },
+        {
+          "source": "brief-forma",
+          "excerpt": "Our studio has USD 12,000 for a customer portal. Can we review an approach before the end of December?"
+        },
+        {
+          "source": "brief-forma",
+          "excerpt": "Our studio has USD 12,000 for a customer portal. Can we review an approach before the end of December?"
+        },
+        null,
+        {
+          "source": "brief-forma",
+          "excerpt": "Our studio has USD 12,000 for a customer portal. Can we review an approach before the end of December?"
+        }
+      ],
+      "missingInformation": null,
+      "linkedDeal": null
+    },
+    {
+      "key": "orbit",
+      "contactName": "Amara Okafor",
+      "company": "Orbit Systems",
+      "title": "Operations lead",
+      "email": "amara.orbit@example.com",
+      "owner": "noah",
+      "source": "Inbound email",
+      "status": "Contacted",
+      "permission": "Permitted",
+      "created": "2026-11-15",
+      "service": "CRM integration",
+      "budget": 8500,
+      "currency": "USD",
+      "timeline": "This month",
+      "brief": "brief-orbit",
+      "factorValues": [
+        80,
+        88,
+        75,
+        68,
+        70
+      ],
+      "evidence": [
+        {
+          "source": "brief-orbit",
+          "excerpt": "We have USD 8,500 for a CRM integration. Our operations lead can meet this month."
+        },
+        {
+          "source": "brief-orbit",
+          "excerpt": "We have USD 8,500 for a CRM integration. Our operations lead can meet this month."
+        },
+        {
+          "source": "brief-orbit",
+          "excerpt": "We have USD 8,500 for a CRM integration. Our operations lead can meet this month."
+        },
+        {
+          "source": "engagement-orbit",
+          "excerpt": "replied to the agency's discovery questions"
+        },
+        {
+          "source": "brief-orbit",
+          "excerpt": "We have USD 8,500 for a CRM integration. Our operations lead can meet this month."
+        }
+      ],
+      "missingInformation": null,
+      "linkedDeal": null
+    },
+    {
+      "key": "lumen",
+      "contactName": "Leo Park",
+      "company": "Lumen Works",
+      "title": "Product manager",
+      "email": "leo.lumen@example.com",
+      "owner": "umar",
+      "source": "Referral",
+      "status": "New",
+      "permission": "Permitted",
+      "created": "2026-11-19",
+      "service": "Product research",
+      "budget": null,
+      "currency": null,
+      "timeline": null,
+      "brief": "brief-lumen",
+      "factorValues": [
+        null,
+        78,
+        65,
+        null,
+        45
+      ],
+      "evidence": [
+        null,
+        {
+          "source": "brief-lumen",
+          "excerpt": "We are exploring product research. I need to confirm the budget with finance."
+        },
+        {
+          "source": "brief-lumen",
+          "excerpt": "We are exploring product research. I need to confirm the budget with finance."
+        },
+        null,
+        {
+          "source": "schedule-lumen",
+          "excerpt": "has not set a firm deadline"
+        }
+      ],
+      "missingInformation": null,
+      "linkedDeal": null
+    },
+    {
+      "key": "field",
+      "contactName": "Anya Rao",
+      "company": "Fieldwork",
+      "title": "Design director",
+      "email": "anya.field@example.com",
+      "owner": "sara",
+      "source": "Website",
+      "status": "New",
+      "permission": "Permitted",
+      "created": "2026-11-20",
+      "service": "Design system",
+      "budget": null,
+      "currency": null,
+      "timeline": null,
+      "brief": "brief-field",
+      "factorValues": null,
+      "evidence": null,
+      "missingInformation": null,
+      "linkedDeal": null
+    },
+    {
+      "key": "relay",
+      "contactName": "Owen Ross",
+      "company": "Relay Digital",
+      "title": "Co-founder",
+      "email": "owen.relay@example.com",
+      "owner": "noah",
+      "source": "CSV import",
+      "status": "Contacted",
+      "permission": "Opted out",
+      "created": "2026-11-03",
+      "service": "Discovery workshop",
+      "budget": null,
+      "currency": null,
+      "timeline": "Next quarter",
+      "brief": "brief-relay",
+      "factorValues": [
+        null,
+        70,
+        44,
+        50,
+        null
+      ],
+      "evidence": [
+        null,
+        {
+          "source": "brief-relay",
+          "excerpt": "We may need a workshop next quarter. Funding is still under review."
+        },
+        {
+          "source": "brief-relay",
+          "excerpt": "We may need a workshop next quarter. Funding is still under review."
+        },
+        {
+          "source": "engagement-relay",
+          "excerpt": "replied to the agency's discovery questions"
+        },
+        null
+      ],
+      "missingInformation": null,
+      "linkedDeal": null
+    },
+    {
+      "key": "atlas",
+      "contactName": "Sara Kim",
+      "company": "Atlas Health",
+      "title": "Head of product",
+      "email": "sara.atlas@example.com",
+      "owner": "umar",
+      "source": "Referral",
+      "status": "Qualified",
+      "permission": "Permitted",
+      "created": "2026-10-12",
+      "service": "Member portal",
+      "budget": 18000,
+      "currency": "USD",
+      "timeline": "December",
+      "brief": "brief-atlas",
+      "factorValues": [
+        82,
+        90,
+        90,
+        70,
+        76
+      ],
+      "evidence": [
+        {
+          "source": "brief-atlas",
+          "excerpt": "We have approved a USD 18,000 member portal and would like a delivery plan."
+        },
+        {
+          "source": "brief-atlas",
+          "excerpt": "We have approved a USD 18,000 member portal and would like a delivery plan."
+        },
+        {
+          "source": "brief-atlas",
+          "excerpt": "We have approved a USD 18,000 member portal and would like a delivery plan."
+        },
+        {
+          "source": "engagement-atlas",
+          "excerpt": "replied to the agency's discovery questions"
+        },
+        {
+          "source": "schedule-atlas",
+          "excerpt": "December"
+        }
+      ],
+      "missingInformation": null,
+      "linkedDeal": "d-atlas"
+    },
+    {
+      "key": "peak",
+      "contactName": "Elias Noor",
+      "company": "Peak Supply",
+      "title": "Sales director",
+      "email": "elias.peak@example.com",
+      "owner": "sara",
+      "source": "CSV import",
+      "status": "Qualified",
+      "permission": "Permitted",
+      "created": "2026-10-20",
+      "service": "B2B storefront",
+      "budget": 24000,
+      "currency": "USD",
+      "timeline": "December",
+      "brief": "brief-peak",
+      "factorValues": [
+        87,
+        89,
+        82,
+        76,
+        70
+      ],
+      "evidence": [
+        {
+          "source": "brief-peak",
+          "excerpt": "We want a new B2B storefront for USD 24,000. The purchasing team has signed off."
+        },
+        {
+          "source": "brief-peak",
+          "excerpt": "We want a new B2B storefront for USD 24,000. The purchasing team has signed off."
+        },
+        {
+          "source": "brief-peak",
+          "excerpt": "We want a new B2B storefront for USD 24,000. The purchasing team has signed off."
+        },
+        {
+          "source": "engagement-peak",
+          "excerpt": "replied to the agency's discovery questions"
+        },
+        {
+          "source": "schedule-peak",
+          "excerpt": "December"
+        }
+      ],
+      "missingInformation": null,
+      "linkedDeal": "d-peak"
+    },
+    {
+      "key": "arbor",
+      "contactName": "Zoe Reed",
+      "company": "Arbor Cloud",
+      "title": "VP operations",
+      "email": "zoe.arbor@example.com",
+      "owner": "noah",
+      "source": "Referral",
+      "status": "Qualified",
+      "permission": "Permitted",
+      "created": "2026-11-04",
+      "service": "Operations dashboard",
+      "budget": 14500,
+      "currency": "USD",
+      "timeline": "November",
+      "brief": "brief-arbor",
+      "factorValues": [
+        80,
+        90,
+        85,
+        60,
+        70
+      ],
+      "evidence": [
+        {
+          "source": "brief-arbor",
+          "excerpt": "We can allocate USD 14,500 to our operations dashboard. We would like a proposal."
+        },
+        {
+          "source": "brief-arbor",
+          "excerpt": "We can allocate USD 14,500 to our operations dashboard. We would like a proposal."
+        },
+        {
+          "source": "brief-arbor",
+          "excerpt": "We can allocate USD 14,500 to our operations dashboard. We would like a proposal."
+        },
+        {
+          "source": "engagement-arbor",
+          "excerpt": "replied to the agency's discovery questions"
+        },
+        {
+          "source": "schedule-arbor",
+          "excerpt": "November"
+        }
+      ],
+      "missingInformation": null,
+      "linkedDeal": "d-arbor"
+    },
+    {
+      "key": "frame",
+      "contactName": "Idris Ali",
+      "company": "Framehouse",
+      "title": "Founder",
+      "email": "idris.frame@example.com",
+      "owner": "umar",
+      "source": "Inbound email",
+      "status": "Qualified",
+      "permission": "Permitted",
+      "created": "2026-10-08",
+      "service": "Platform rebuild",
+      "budget": 28000,
+      "currency": "USD",
+      "timeline": "November",
+      "brief": "brief-frame",
+      "factorValues": [
+        90,
+        90,
+        86,
+        75,
+        81
+      ],
+      "evidence": [
+        {
+          "source": "brief-frame",
+          "excerpt": "We have USD 28,000 to rebuild our platform. We are reviewing your scope."
+        },
+        {
+          "source": "brief-frame",
+          "excerpt": "We have USD 28,000 to rebuild our platform. We are reviewing your scope."
+        },
+        {
+          "source": "brief-frame",
+          "excerpt": "We have USD 28,000 to rebuild our platform. We are reviewing your scope."
+        },
+        {
+          "source": "engagement-frame",
+          "excerpt": "replied to the agency's discovery questions"
+        },
+        {
+          "source": "schedule-frame",
+          "excerpt": "November"
+        }
+      ],
+      "missingInformation": null,
+      "linkedDeal": "d-frame"
+    },
+    {
+      "key": "juniper",
+      "contactName": "Nora Ellis",
+      "company": "Juniper Labs",
+      "title": "Delivery manager",
+      "email": "nora.juniper@example.com",
+      "owner": "sara",
+      "source": "Website",
+      "status": "Qualified",
+      "permission": "Permitted",
+      "created": "2026-11-01",
+      "service": "Mobile strategy",
+      "budget": 11000,
+      "currency": "USD",
+      "timeline": "November",
+      "brief": "brief-juniper",
+      "factorValues": [
+        80,
+        80,
+        85,
+        65,
+        70
+      ],
+      "evidence": [
+        {
+          "source": "brief-juniper",
+          "excerpt": "We have budgeted USD 11,000 for mobile strategy. Can we agree the milestones?"
+        },
+        {
+          "source": "brief-juniper",
+          "excerpt": "We have budgeted USD 11,000 for mobile strategy. Can we agree the milestones?"
+        },
+        {
+          "source": "brief-juniper",
+          "excerpt": "We have budgeted USD 11,000 for mobile strategy. Can we agree the milestones?"
+        },
+        {
+          "source": "engagement-juniper",
+          "excerpt": "replied to the agency's discovery questions"
+        },
+        {
+          "source": "schedule-juniper",
+          "excerpt": "November"
+        }
+      ],
+      "missingInformation": null,
+      "linkedDeal": "d-juniper"
+    },
+    {
+      "key": "vesper",
+      "contactName": "Ren Cole",
+      "company": "Vesper Labs",
+      "title": "Commercial lead",
+      "email": "ren.vesper@example.com",
+      "owner": "noah",
+      "source": "Referral",
+      "status": "Qualified",
+      "permission": "Permitted",
+      "created": "2026-11-07",
+      "service": "Product discovery",
+      "budget": 9000,
+      "currency": "USD",
+      "timeline": "December",
+      "brief": "brief-vesper",
+      "factorValues": [
+        80,
+        82,
+        78,
+        76,
+        81
+      ],
+      "evidence": [
+        {
+          "source": "brief-vesper",
+          "excerpt": "Please scope a USD 9,000 product discovery engagement."
+        },
+        {
+          "source": "brief-vesper",
+          "excerpt": "Please scope a USD 9,000 product discovery engagement."
+        },
+        {
+          "source": "brief-vesper",
+          "excerpt": "Please scope a USD 9,000 product discovery engagement."
+        },
+        {
+          "source": "engagement-vesper",
+          "excerpt": "replied to the agency's discovery questions"
+        },
+        {
+          "source": "schedule-vesper",
+          "excerpt": "December"
+        }
+      ],
+      "missingInformation": null,
+      "linkedDeal": "d-vesper"
+    },
+    {
+      "key": "cove",
+      "contactName": "Isla Evans",
+      "company": "Cove Health",
+      "title": "Director",
+      "email": "isla.cove@example.com",
+      "owner": "umar",
+      "source": "Website",
+      "status": "Qualified",
+      "permission": "Permitted",
+      "created": "2026-10-19",
+      "service": "Patient intake redesign",
+      "budget": 22500,
+      "currency": "USD",
+      "timeline": "November",
+      "brief": "brief-cove",
+      "factorValues": [
+        95,
+        90,
+        98,
+        88,
+        88
+      ],
+      "evidence": [
+        {
+          "source": "brief-cove",
+          "excerpt": "We approved USD 22,500 for patient intake redesign."
+        },
+        {
+          "source": "brief-cove",
+          "excerpt": "We approved USD 22,500 for patient intake redesign."
+        },
+        {
+          "source": "brief-cove",
+          "excerpt": "We approved USD 22,500 for patient intake redesign."
+        },
+        {
+          "source": "engagement-cove",
+          "excerpt": "replied to the agency's discovery questions"
+        },
+        {
+          "source": "schedule-cove",
+          "excerpt": "November"
+        }
+      ],
+      "missingInformation": null,
+      "linkedDeal": "d-cove"
+    },
+    {
+      "key": "beam",
+      "contactName": "Tom Diaz",
+      "company": "Beam Works",
+      "title": "General manager",
+      "email": "tom.beam@example.com",
+      "owner": "sara",
+      "source": "Referral",
+      "status": "Qualified",
+      "permission": "Permitted",
+      "created": "2026-10-28",
+      "service": "Partner portal",
+      "budget": 14000,
+      "currency": "USD",
+      "timeline": "November",
+      "brief": "brief-beam",
+      "factorValues": [
+        85,
+        89,
+        90,
+        78,
+        76
+      ],
+      "evidence": [
+        {
+          "source": "brief-beam",
+          "excerpt": "Our USD 14,000 partner portal is ready for delivery."
+        },
+        {
+          "source": "brief-beam",
+          "excerpt": "Our USD 14,000 partner portal is ready for delivery."
+        },
+        {
+          "source": "brief-beam",
+          "excerpt": "Our USD 14,000 partner portal is ready for delivery."
+        },
+        {
+          "source": "engagement-beam",
+          "excerpt": "replied to the agency's discovery questions"
+        },
+        {
+          "source": "schedule-beam",
+          "excerpt": "November"
+        }
+      ],
+      "missingInformation": null,
+      "linkedDeal": "d-beam"
+    },
+    {
+      "key": "echo",
+      "contactName": "Ava Ford",
+      "company": "Echo Labs",
+      "title": "Engineering lead",
+      "email": "ava.echo@example.com",
+      "owner": "noah",
+      "source": "CSV import",
+      "status": "Qualified",
+      "permission": "Permitted",
+      "created": "2026-11-02",
+      "service": "Marketing automation",
+      "budget": 8000,
+      "currency": "USD",
+      "timeline": "November",
+      "brief": "brief-echo",
+      "factorValues": [
+        64,
+        70,
+        60,
+        55,
+        42
+      ],
+      "evidence": [
+        {
+          "source": "brief-echo",
+          "excerpt": "We are comparing proposals for an USD 8,000 automation project."
+        },
+        {
+          "source": "brief-echo",
+          "excerpt": "We are comparing proposals for an USD 8,000 automation project."
+        },
+        {
+          "source": "brief-echo",
+          "excerpt": "We are comparing proposals for an USD 8,000 automation project."
+        },
+        {
+          "source": "engagement-echo",
+          "excerpt": "replied to the agency's discovery questions"
+        },
+        {
+          "source": "schedule-echo",
+          "excerpt": "November"
+        }
+      ],
+      "missingInformation": null,
+      "linkedDeal": "d-echo"
+    },
+    {
+      "key": "sable",
+      "contactName": "Finn Lee",
+      "company": "Sable Office",
+      "title": "Operations director",
+      "email": "finn.sable@example.com",
+      "owner": "umar",
+      "source": "Referral",
+      "status": "New",
+      "permission": "Permitted",
+      "created": "2026-11-22",
+      "service": "Internal tools",
+      "budget": null,
+      "currency": null,
+      "timeline": null,
+      "brief": "brief-sable",
+      "factorValues": null,
+      "evidence": null,
+      "missingInformation": null,
+      "linkedDeal": null
+    },
+    {
+      "key": "north",
+      "contactName": "Lina Cruz",
+      "company": "Northline",
+      "title": "Strategy lead",
+      "email": "lina.north@example.com",
+      "owner": "sara",
+      "source": "Website",
+      "status": "Qualified",
+      "permission": "Permitted",
+      "created": "2026-11-08",
+      "service": "Customer analytics",
+      "budget": 10000,
+      "currency": "USD",
+      "timeline": "December",
+      "brief": "brief-north",
+      "factorValues": [
+        75,
+        80,
+        80,
+        75,
+        80
+      ],
+      "evidence": [
+        {
+          "source": "brief-north",
+          "excerpt": "We would like to start our USD 10,000 analytics project in December."
+        },
+        {
+          "source": "brief-north",
+          "excerpt": "We would like to start our USD 10,000 analytics project in December."
+        },
+        {
+          "source": "brief-north",
+          "excerpt": "We would like to start our USD 10,000 analytics project in December."
+        },
+        {
+          "source": "engagement-north",
+          "excerpt": "replied to the agency's discovery questions"
+        },
+        {
+          "source": "brief-north",
+          "excerpt": "We would like to start our USD 10,000 analytics project in December."
+        }
+      ],
+      "missingInformation": null,
+      "linkedDeal": "d-north"
+    },
+    {
+      "key": "moss",
+      "contactName": "Jules Hart",
+      "company": "Moss Studio",
+      "title": "Producer",
+      "email": "jules.moss@example.com",
+      "owner": "noah",
+      "source": "Referral",
+      "status": "New",
+      "permission": "Permitted",
+      "created": "2026-10-18",
+      "service": "Content operations",
+      "budget": null,
+      "currency": null,
+      "timeline": null,
+      "brief": "brief-moss",
+      "factorValues": [
+        null,
+        65,
+        46,
+        38,
+        null
+      ],
+      "evidence": [
+        null,
+        {
+          "source": "brief-moss",
+          "excerpt": "We are gathering options for managing our content operations."
+        },
+        {
+          "source": "brief-moss",
+          "excerpt": "We are gathering options for managing our content operations."
+        },
+        {
+          "source": "engagement-moss",
+          "excerpt": "replied to the agency's discovery questions"
+        },
+        null
+      ],
+      "missingInformation": null,
+      "linkedDeal": null
+    }
+  ],
+  "deals": [
+    {
+      "key": "d-atlas",
+      "lead": "atlas",
+      "company": "Atlas Health",
+      "title": "Member portal",
+      "amount": 18000,
+      "currency": "USD",
+      "stage": "Qualified",
+      "probability": 0.3,
+      "created": "2026-10-26",
+      "stageEntered": "2026-11-14",
+      "expectedClose": "2026-12-10",
+      "closed": null,
+      "reason": null,
+      "owner": "umar",
+      "history": [
+        {
+          "stage": "Qualified",
+          "date": "2026-10-26"
+        },
+        {
+          "stage": "Proposal",
+          "date": "2026-11-06"
+        },
+        {
+          "stage": "Qualified",
+          "date": "2026-11-14"
+        }
+      ]
+    },
+    {
+      "key": "d-peak",
+      "lead": "peak",
+      "company": "Peak Supply",
+      "title": "B2B storefront",
+      "amount": 24000,
+      "currency": "USD",
+      "stage": "Qualified",
+      "probability": 0.3,
+      "created": "2026-11-15",
+      "stageEntered": "2026-11-15",
+      "expectedClose": "2026-12-20",
+      "closed": null,
+      "reason": null,
+      "owner": "sara",
+      "history": [
+        {
+          "stage": "Qualified",
+          "date": "2026-11-15"
+        }
+      ]
+    },
+    {
+      "key": "d-arbor",
+      "lead": "arbor",
+      "company": "Arbor Cloud",
+      "title": "Operations dashboard",
+      "amount": 14500,
+      "currency": "USD",
+      "stage": "Proposal",
+      "probability": 0.55,
+      "created": "2026-11-09",
+      "stageEntered": "2026-11-18",
+      "expectedClose": "2026-11-28",
+      "closed": null,
+      "reason": null,
+      "owner": "noah",
+      "history": [
+        {
+          "stage": "Qualified",
+          "date": "2026-11-09"
+        },
+        {
+          "stage": "Proposal",
+          "date": "2026-11-18"
+        }
+      ]
+    },
+    {
+      "key": "d-vesper",
+      "lead": "vesper",
+      "company": "Vesper Labs",
+      "title": "Product discovery",
+      "amount": 9000,
+      "currency": "USD",
+      "stage": "Proposal",
+      "probability": 0.55,
+      "created": "2026-11-11",
+      "stageEntered": "2026-11-19",
+      "expectedClose": "2026-12-04",
+      "closed": null,
+      "reason": null,
+      "owner": "noah",
+      "history": [
+        {
+          "stage": "Qualified",
+          "date": "2026-11-11"
+        },
+        {
+          "stage": "Proposal",
+          "date": "2026-11-19"
+        }
+      ]
+    },
+    {
+      "key": "d-frame",
+      "lead": "frame",
+      "company": "Framehouse",
+      "title": "Platform rebuild",
+      "amount": 28000,
+      "currency": "USD",
+      "stage": "Negotiation",
+      "probability": 0.8,
+      "created": "2026-10-22",
+      "stageEntered": "2026-11-15",
+      "expectedClose": "2026-11-29",
+      "closed": null,
+      "reason": null,
+      "owner": "umar",
+      "history": [
+        {
+          "stage": "Qualified",
+          "date": "2026-10-22"
+        },
+        {
+          "stage": "Negotiation",
+          "date": "2026-11-15"
+        }
+      ]
+    },
+    {
+      "key": "d-juniper",
+      "lead": "juniper",
+      "company": "Juniper Labs",
+      "title": "Mobile strategy",
+      "amount": 11000,
+      "currency": "USD",
+      "stage": "Negotiation",
+      "probability": 0.8,
+      "created": "2026-11-07",
+      "stageEntered": "2026-11-20",
+      "expectedClose": "2026-11-30",
+      "closed": null,
+      "reason": null,
+      "owner": "sara",
+      "history": [
+        {
+          "stage": "Qualified",
+          "date": "2026-11-07"
+        },
+        {
+          "stage": "Negotiation",
+          "date": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "key": "d-cove",
+      "lead": "cove",
+      "company": "Cove Health",
+      "title": "Patient intake redesign",
+      "amount": 22500,
+      "currency": "USD",
+      "stage": "Won",
+      "probability": 1,
+      "created": "2026-10-26",
+      "stageEntered": "2026-11-13",
+      "expectedClose": "2026-11-13",
+      "closed": "2026-11-13",
+      "reason": "Scope approved",
+      "owner": "umar",
+      "history": [
+        {
+          "stage": "Qualified",
+          "date": "2026-10-26"
+        },
+        {
+          "stage": "Won",
+          "date": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "key": "d-beam",
+      "lead": "beam",
+      "company": "Beam Works",
+      "title": "Partner portal",
+      "amount": 14000,
+      "currency": "USD",
+      "stage": "Won",
+      "probability": 1,
+      "created": "2026-11-02",
+      "stageEntered": "2026-11-19",
+      "expectedClose": "2026-11-19",
+      "closed": "2026-11-19",
+      "reason": "Scope approved",
+      "owner": "sara",
+      "history": [
+        {
+          "stage": "Qualified",
+          "date": "2026-11-02"
+        },
+        {
+          "stage": "Won",
+          "date": "2026-11-19"
+        }
+      ]
+    },
+    {
+      "key": "d-echo",
+      "lead": "echo",
+      "company": "Echo Labs",
+      "title": "Marketing automation",
+      "amount": 8000,
+      "currency": "USD",
+      "stage": "Lost",
+      "probability": 0,
+      "created": "2026-11-04",
+      "stageEntered": "2026-11-21",
+      "expectedClose": "2026-11-21",
+      "closed": "2026-11-21",
+      "reason": "Project postponed",
+      "owner": "noah",
+      "history": [
+        {
+          "stage": "Qualified",
+          "date": "2026-11-04"
+        },
+        {
+          "stage": "Lost",
+          "date": "2026-11-21"
+        }
+      ]
+    },
+    {
+      "key": "d-north",
+      "lead": "north",
+      "company": "Northline",
+      "title": "Customer analytics",
+      "amount": 10000,
+      "currency": "USD",
+      "stage": "Qualified",
+      "probability": 0.3,
+      "created": "2026-11-22",
+      "stageEntered": "2026-11-22",
+      "expectedClose": "2026-12-16",
+      "closed": null,
+      "reason": null,
+      "owner": "sara",
+      "history": [
+        {
+          "stage": "Qualified",
+          "date": "2026-11-22"
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "key": "t1",
+      "title": "Send Horizon’s scoped proposal",
+      "lead": "horizon",
+      "owner": "umar",
+      "priority": "High",
+      "due": "2026-11-23",
+      "created": "2026-11-18",
+      "completed": null
+    },
+    {
+      "key": "t2",
+      "title": "Confirm Forma’s decision maker",
+      "lead": "forma",
+      "owner": "sara",
+      "priority": "High",
+      "due": "2026-11-22",
+      "created": "2026-11-18",
+      "completed": null
+    },
+    {
+      "key": "t3",
+      "title": "Review the integration brief",
+      "lead": "orbit",
+      "owner": "noah",
+      "priority": "Medium",
+      "due": "2026-11-20",
+      "created": "2026-11-18",
+      "completed": null
+    },
+    {
+      "key": "t4",
+      "title": "Prepare Arbor’s proposal review",
+      "lead": "arbor",
+      "owner": "umar",
+      "priority": "High",
+      "due": "2026-11-24",
+      "created": "2026-11-18",
+      "completed": null
+    },
+    {
+      "key": "t5",
+      "title": "Check in with Atlas Health",
+      "lead": "atlas",
+      "owner": "sara",
+      "priority": "Medium",
+      "due": "2026-11-24",
+      "created": "2026-11-18",
+      "completed": null
+    },
+    {
+      "key": "t6",
+      "title": "Review pricing assumptions",
+      "lead": "frame",
+      "owner": "noah",
+      "priority": "Medium",
+      "due": "2026-11-27",
+      "created": "2026-11-18",
+      "completed": null
+    },
+    {
+      "key": "t7",
+      "title": "Schedule the discovery call",
+      "lead": "field",
+      "owner": "umar",
+      "priority": "Low",
+      "due": "2026-11-29",
+      "created": "2026-11-18",
+      "completed": null
+    }
+  ],
+  "expected": {
+    "openDeals": 7,
+    "openPipelineUSD": 114500,
+    "wonDeals": 2,
+    "wonRevenueUSD": 36500,
+    "conversion": {
+      "converted": 5,
+      "cohort": 12,
+      "displayPercent": 42
+    },
+    "overdueTasks": 3,
+    "priorityLeads": [
+      {
+        "key": "horizon",
+        "score": 84
+      },
+      {
+        "key": "forma",
+        "score": 79
+      },
+      {
+        "key": "orbit",
+        "score": 78
+      }
+    ]
+  }
+}
