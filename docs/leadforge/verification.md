@@ -1,5 +1,19 @@
 # LeadForge AI verification
 
+## Vercel Queue SDK dependency audit
+
+December 10, 2026. `npm audit` initially reported five entries, with three high and two moderate. Those entries trace to three advisories across two leaf packages. The remaining package names in the audit are parents in the same dependency chains.
+
+| Advisory | Installed path before the update | Reachability and disposition |
+| --- | --- | --- |
+| [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5), high, excessive memory use in collection validation | `@vercel/queue@0.12.0` → `@vercel/oidc@3.8.10` → `@vercel/cli-config@0.3.1` → `zod@4.1.11` | The queue producer uses OIDC at runtime. Valid platform tokens are read from Vercel's request context or environment. The affected CLI configuration parser reads local settings during credential refresh, with no LeadForge HTTP input reaching it. The override upgrades only the queue chain to `@vercel/cli-config@0.3.8`, which resolves to the already installed `zod@4.6.7`. This clears all three high audit entries. |
+| [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), moderate, glob processing can consume excessive resources | `@vercel/queue@0.12.0` → `minimatch@10.2.6` | The SDK calls `minimatch()` in local queue route discovery against `vercel.json` function paths. This runs only in development without a Vercel deployment ID. The call uses the default optimization level of one, and the advisory describes the affected path at level two or higher. The fix starts at `11.0.1`. |
+| [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4), moderate, escaped patterns can match unintended input | Same `minimatch@10.2.6` dependency | The Queue SDK has no `minimatch.escape()` call. Production queue publishers also use a fixed topic and fixed payload. The fix starts at `11.0.8`. |
+
+Both regular and production-only npm audits report two moderate entries after a clean install. The entries are `minimatch` and its parent `@vercel/queue`. The SDK currently declares `minimatch: ^10.2.4`, and npm has no patched version in that range. Keep the route patterns checked in and outside visitor input. Update the SDK when it supports a fixed version, or use a vendor-supported 10.x backport if published. The audit's forced SDK downgrade was avoided.
+
+Verification passed lint, type checking, the Vercel production build, 38 unit tests, 49 API integration tests, 16 Chromium tests, and the separate Docker hosted-role and demo rehearsal. The AI holdout passed 36 sample cases and three mocked checks. A protected Vercel candidate passed workspace isolation in two browser contexts, private PDF upload and citation, real queue qualification, an authenticated Cron wake-up, simulated delivery, CRM conversion, opt-out enforcement, and document deletion. The public alias continued serving the existing release, and the temporary test credential was revoked.
+
 ## Public Vercel Hobby release
 
 December 10, 2026. The deployed React app, Express API, and queue consumer use the attached Supabase Free project. The production alias returned HTTP 200 for the frontend, readiness, and OpenAPI. Vercel packaged and ran the three Node.js 24 Functions in `bom1`. Public sign-up and anonymous Supabase Auth remain disabled. [Public portfolio demo](https://leadforge-ai-coral.vercel.app)
