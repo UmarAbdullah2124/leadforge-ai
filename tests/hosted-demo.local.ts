@@ -6,13 +6,21 @@ import { once } from 'node:events';
 import { mkdtempSync,readFileSync,rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname,join,resolve } from 'node:path';
+import { Queue } from 'bullmq';
+import Redis from 'ioredis';
+import { renderFreeRuntime } from './render-free-runtime';
 import { chromium,expect } from '@playwright/test';
 import { localToken } from '../apps/api/src/auth';
 import { connectDatabase } from '../apps/api/src/db';
 import { provisionReviewer,setupDemoDatabase } from '../scripts/hosted-demo';
 import type { AssistantTurn,AutomationRun,Draft,ImportPreview,Job,KnowledgeAnswer,KnowledgeDocument,Lead,Report,Task,Workspace } from '@leadforge/shared';
 
-const project='leadforge-hosted-check-'+randomBytes(4).toString('hex');
+const renderFree=process.argv.includes('--render-free');
+const existingStack=process.argv.includes('--existing-local-stack');
+const project=(existingStack&&process.env.LEADFORGE_HOSTED_TEST_PROJECT)||'leadforge-hosted-check-'+randomBytes(4).toString('hex');
+if(renderFree&&!/^leadforge-(hosted-check|render-free)-[a-z0-9-]+$/.test(project)) {
+  throw new Error('Render restart tests require a named disposable Docker project.');
+}
 const compose=['compose','-p',project,'-f','compose.yaml','-f','deploy/render/compose.check.yaml'];
 const dbHost='127.0.0.1:56432/leadforge';
 const auth='http://127.0.0.1:56431';
@@ -24,6 +32,7 @@ const adminKey=localToken('service_role');
 const base=web+'/api/v1';
 const children:ChildProcess[]=[];
 let portfolioDist:string|undefined;
+let runtime:ReturnType<typeof renderFreeRuntime>|undefined;
 const sleep=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
 const sandbox=connectDatabase('postgresql://postgres:leadforge_local@'+dbHost);
 const gateway=createServer(async(req,res)=>{
@@ -59,9 +68,11 @@ function start(file:string,env:Record<string,string>,args:string[]=[]){
     SUPABASE_STORAGE_URL:'http://127.0.0.1:56434',SUPABASE_STORAGE_SERVICE_KEY:adminKey,...env,
   }});
   children.push(child);
+  return child;
 }
-async function until<T>(run:()=>Promise<T|null>,message:string) {
-  for(let i=0;i<70;i++){
+async function until<T>(run:()=>Promise<T|null>,message:string,timeoutMs=renderFree?45_000:17_500) {
+  const end=Date.now()+timeoutMs;
+  while(Date.now()<end){
     const result=await run();
     if(result!==null)return result;
     await sleep(250);
@@ -81,7 +92,7 @@ const initial={openValue:114500,wonRevenue:36500,conversion:42,overdue:3};
 const checkTotals=(report:Report)=>{for(const [key,value] of Object.entries(initial))assert.equal(report[key as keyof typeof initial],value);};
 let ownsDocker=false;
 try {
-  if(!process.argv.includes('--existing-local-stack')) {
+  if(!existingStack) {
     ownsDocker=true;
     docker('up','-d','--wait','--wait-timeout','45');
   } else {
@@ -133,7 +144,7 @@ try {
   } finally { await rls.end(); }
   start('apps/api/src/server.ts',{PORT:'5080',SERVE_WEB:'true',DATABASE_URL:apiDatabase,
     SUPABASE_URL:'http://127.0.0.1:'+address.port,SUPABASE_PUBLISHABLE_KEY:anon});
-  start('apps/worker/src/worker.ts',{DATABASE_URL:'postgresql://lf_demo_worker:'+workerPassword+'@'+dbHost});
+  const reviewerWorker=start('apps/worker/src/worker.ts',{DATABASE_URL:'postgresql://lf_demo_worker:'+workerPassword+'@'+dbHost});
   await until(async()=>{
     const response=await fetch(base+'/health').catch(()=>null);
     return response?.ok?true:null;
@@ -270,6 +281,11 @@ try {
   assert.equal(recommendation.action?.state,'pending');
   await call(route('/rules'),b.token,404);
   console.log('Hosted-mode sign-in, fixture totals, sales workflow and reviewer isolation passed.');
+  if(renderFree&&reviewerWorker.exitCode===null&&reviewerWorker.signalCode===null){
+    const exited=once(reviewerWorker,'exit');
+    reviewerWorker.kill();
+    await exited;
+  }
 
   const provisionerDatabase='postgresql://lf_demo_provisioner:'+provisionerPassword+'@'+dbHost;
   const provisioner=connectDatabase(provisionerDatabase);
@@ -283,8 +299,16 @@ try {
     DEMO_PROVISIONER_DATABASE_URL:provisionerDatabase,DEMO_RATE_SECRET:randomBytes(32).toString('hex'),DEMO_PER_IP_HOUR:'2',
     GOOGLE_CLIENT_ID:'must-not-activate',GOOGLE_CLIENT_SECRET:'must-not-activate',GOOGLE_TOKEN_KEY_BASE64:randomBytes(32).toString('base64'),
   };
-  start('apps/api/src/server.ts',{...portfolioEnv,PORT:'5081',SERVE_WEB:'false',DATABASE_URL:apiDatabase});
-  start('apps/worker/src/worker.ts',{...portfolioEnv,DATABASE_URL:'postgresql://lf_demo_worker:'+workerPassword+'@'+dbHost});
+  const workerDatabase='postgresql://lf_demo_worker:'+workerPassword+'@'+dbHost;
+  if(renderFree){
+    runtime=renderFreeRuntime(project,{...portfolioEnv,PORT:'5081',SERVE_WEB:'false',HOSTED_DEMO:'true',LOCAL_DEMO:'false',
+      NODE_ENV:'production',AI_PROVIDER:'sample',EMBEDDING_PROVIDER:'sample',SUPABASE_STORAGE_URL:'http://127.0.0.1:56434',
+      SUPABASE_STORAGE_SERVICE_KEY:adminKey,LEADFORGE_API_DATABASE_URL:apiDatabase,LEADFORGE_WORKER_DATABASE_URL:workerDatabase});
+    runtime.start();
+  }else{
+    start('apps/api/src/server.ts',{...portfolioEnv,PORT:'5081',SERVE_WEB:'false',DATABASE_URL:apiDatabase});
+    start('apps/worker/src/worker.ts',{...portfolioEnv,DATABASE_URL:workerDatabase});
+  }
   portfolioDist=mkdtempSync(join(tmpdir(),'leadforge-portfolio-'));
   const viteArgs=['--config','apps/web/vite.config.ts','--outDir',portfolioDist];
   const frontendBuild=spawnSync(process.execPath,['node_modules/vite/bin/vite.js','build',...viteArgs],{
@@ -298,7 +322,9 @@ try {
     body:body===undefined?undefined:JSON.stringify(body),headers:{Origin:portfolioWeb,
       ...(body===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{}),
       ...(key?{'Idempotency-Key':key}:{})}});
-  await until(async()=>((await fetch(pb+'/health').catch(()=>null))?.ok?true:null),'Portfolio API did not become healthy.');
+  const ready=()=>until(async()=>((await fetch(pb+'/health',{signal:AbortSignal.timeout(3000)}).catch(()=>null))?.ok?true:null),'Portfolio API did not become healthy.');
+  await ready();
+  runtime?.memory('ready');
   await until(async()=>((await fetch(portfolioWeb).catch(()=>null))?.ok?true:null),'Portfolio Vite frontend did not start.');
   const blocked=await fetch(pb+'/demo/sessions',{...post({}),headers:{Origin:'https://different.example','Content-Type':'application/json'}});
   assert.equal(blocked.status,403);
@@ -314,8 +340,10 @@ try {
     const visit=async(width:number)=>{
       const session=await portfolioBrowser.newContext({viewport:{width,height:880}});
       const page=await session.newPage();
+      if(renderFree&&width>600) await page.route(pb+'/config',route=>route.fulfill({status:503,body:'Service starting'}),{times:1});
       await page.goto(portfolioWeb+'/pipeline');
-      await expect(page.getByText(/Developed by Umar Abdullah/)).toBeVisible();
+      if(renderFree&&width>600) await expect(page.getByText(/A cold start can take/)).toBeVisible();
+      await expect(page.getByText(/Developed by Umar Abdullah/)).toBeVisible({timeout:15_000});
       await expect(page.getByText(/\bCodeve\b/i)).toHaveCount(0);
       await expect(page.getByRole('button',{name:'Explore interactive demo'})).toHaveCount(1);
       await expect(page.getByLabel('Password',{exact:true})).toHaveCount(0);
@@ -392,13 +420,74 @@ try {
     const newLead=await visitorCall<{created:string[]}>('/leads/import',200,'POST',{mode:'commit',csv},'portfolio-import');
     assert.equal(newLead.created.length,1);
     const [publicLead]=newLead.created;
+    async function recoverPortfolioJob(app:NonNullable<typeof runtime>,kind:string,submit:()=>Promise<Job>){
+      const redis=new Redis('redis://127.0.0.1:56380',{maxRetriesPerRequest:1});
+      const queue=new Queue('leadforge-ai',{connection:redis});
+      const queued=kind==='qualify';
+      const lock=queued?undefined:await sandbox.connect();
+      try{
+        if(queued) await queue.pause();
+        else{
+          await lock!.query('begin');
+          await lock!.query('lock table leadforge.drafts in share mode');
+        }
+        const job=await submit();
+        const {id}=job;
+        await until(async()=>{
+          const [existing,{rows:[row]}]=await Promise.all([queue.getJob(id),sandbox.query(`select j.state,o.dispatched_at
+            from leadforge.jobs j join leadforge.outbox o on (j.workspace_id,j.id)=(o.workspace_id,o.job_id)
+            where j.workspace_id=$1 and j.id=$2`,[w1,id])]);
+          const expectedState=queued?'queued':'running';
+          if(!existing||row?.state!==expectedState||!row.dispatched_at) return null;
+          return queued?(await existing.isDelayed()?null:true):(await existing.isActive()?true:null);
+        },'The persisted job did not reach the targeted interruption point.');
+        assert.equal((await c(path(w1,'/jobs/'+id),secondVisit.token)).status,404);
+        app.memory(kind+' before restart');
+        app.stop(!queued);
+        if(queued) await queue.resume();
+        else {
+          await lock!.query('rollback');
+          const jobKey=queue.toKey(id);
+          await queue.close();
+          redis.disconnect();
+          docker('restart','redis');
+          const restartedRedis=new Redis('redis://127.0.0.1:56380',{maxRetriesPerRequest:1,commandTimeout:2500});
+          try{
+            const exists=await until(()=>restartedRedis.exists(jobKey).catch(()=>null),
+              'Disposable Key Value did not recover after a restart.');
+            assert.equal(exists,0,'Free Key Value should lose the job on restart');
+          }finally{restartedRedis.disconnect();}
+        }
+        const {rows:[persisted]}=await sandbox.query('select state,attempts from leadforge.jobs where workspace_id=$1 and id=$2',[w1,id]);
+        assert.deepEqual(persisted,queued?{state:'queued',attempts:0}:{state:'running',attempts:1});
+        const restartedAt=performance.now();
+        app.start();
+        await ready();
+        return {job,restartedAt};
+      }finally{
+        if(lock){await lock.query('rollback');lock.release();}
+        await queue.close();
+        redis.disconnect();
+      }
+    }
     const resultId=async(kind:string,key:string)=>{
-      const job=await visitorCall<Job>('/ai/'+kind,202,'POST',{leadId:publicLead},key);
-      return until(async()=>{
+      const submit=()=>visitorCall<Job>('/ai/'+kind,202,'POST',{leadId:publicLead},key);
+      const {job,restartedAt}=runtime?await recoverPortfolioJob(runtime,kind,submit):{job:await submit(),restartedAt:undefined};
+      const result=await until(async()=>{
         const latest=await visitorCall<Job>('/jobs/'+job.id);
         assert.notEqual(latest.state,'failed',latest.error||'Public sample job failed');
         return latest.state==='complete'?latest.result?.id??null:null;
-      },'Public demo worker did not finish '+kind);
+      },'Public demo worker did not finish '+kind,runtime?175_000:undefined);
+      if(restartedAt!==undefined){
+        const table=kind==='qualify'?'qualifications':'drafts';
+        const {rows:[record]}=await sandbox.query(`select j.state,j.attempts,
+          (select count(*)::integer from leadforge.${table} where workspace_id=j.workspace_id and id=j.id) result_count,
+          (select count(*)::integer from leadforge.ai_usage where workspace_id=j.workspace_id and job_id=j.id) usage_count
+          from leadforge.jobs j where j.workspace_id=$1 and j.id=$2`,[w1,job.id]);
+        assert.deepEqual(record,{state:'complete',attempts:kind==='qualify'?1:2,result_count:1,usage_count:1});
+        console.log('Render rehearsal recovered '+kind+' in '+Math.round(performance.now()-restartedAt)+' ms after restart with one result');
+      }
+      return result;
     };
     const publicQualification=await resultId('qualify','portfolio-qualification');
     assert.equal((await visitorCall<Lead>('/leads/'+publicLead)).score,77);
@@ -490,13 +579,20 @@ try {
     assert.equal((await sandbox.query('select 1 from auth.users where id=$1',[w1])).rowCount,0);
     assert.ok(!(await fetch(file,{headers})).ok);
     await firstVisit.page.reload();
-    await expect(firstVisit.page.getByRole('button',{name:'Explore interactive demo'})).toBeVisible();
+    await expect(firstVisit.page.getByRole('button',{name:'Explore interactive demo'})).toBeVisible({timeout:35_000});
     await expect(secondVisit.page.getByText(/Temporary demo workspace/)).toBeVisible();
     assert.equal((await c(path(w2,'/leads'),secondVisit.token)).status,200);
     assert.equal((await call<Report>(route('/reports/summary'),a.token)).wonRevenue,42500);
+    runtime?.memory('complete demo journey');
+    if(renderFree){
+      const redis=new Redis('redis://127.0.0.1:56380',{maxRetriesPerRequest:1});
+      try {console.log('Render rehearsal Key Value', (await redis.info('memory')).split('\r\n').filter(line=>/^(used_memory_peak|maxmemory):/.test(line)).join(' '));}
+      finally{redis.disconnect();}
+    }
     console.log('Built portfolio desktop and phone entry, refresh, isolation, full CRM workflow, automation editing, opt-outs, RAG, rate limits and expiry cleanup passed.');
   }finally{await portfolioBrowser.close();}
 }finally{
+  try{runtime?.remove();}catch(error){console.error(error);process.exitCode=1;}
   for(const child of children)child.kill();
   gateway.close();
   await sandbox.end();

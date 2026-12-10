@@ -5,7 +5,7 @@ import { useQuery,useQueryClient } from '@tanstack/react-query';
 import type { Session,SupabaseClient } from '@supabase/supabase-js';
 import { useForm } from 'react-hook-form';
 import type { Lead,Workspace } from '@leadforge/shared';
-import { Account,ActiveWorkspace,call,connect,enterPublicDemo,RequestError,request,useAccount,useData,useWorkspace } from './client';
+import { Account,ActiveWorkspace,call,connect,enterPublicDemo,hasRemoteApi,RequestError,request,useAccount,useData,useWorkspace } from './client';
 import { Btn,Empty,Failure,Field,FormModal,Loading,Modal,useAction,value } from './ui';
 import { AccountPrivacy,WorkspaceErasureStatus } from './views/privacy';
 const Dashboard=lazy(()=>import('./views/dashboard').then(m=>({default:m.Dashboard})));
@@ -97,7 +97,8 @@ function Access({auth,localDemo,hostedDemo,mode,setMode}:{auth:SupabaseClient;lo
   </main>;
 }
 export function App(){
-  const connection=useQuery({queryKey:['connection'],queryFn:connect});
+  const connection=useQuery({queryKey:['connection'],queryFn:connect,
+    retry:hasRemoteApi?5:false,retryDelay:attempt=>Math.min(2000*2**attempt,15_000)});
   const [session,setSession]=useState<Session|null|undefined>();
   const [mode,setMode]=useState<AuthMode>('signin');
   const auth=connection.data?.auth;
@@ -112,7 +113,9 @@ export function App(){
     <h1>Connection unavailable</h1><Failure error={connection.error}/>
     <Btn primary disabled={connection.isFetching} onClick={()=>void connection.refetch()}>Retry connection</Btn>
   </div></main>;
-  if(!auth||session===undefined)return <main className="access"><Loading/></main>;
+  if(!auth||session===undefined)return <main className="access"><div className="access-panel">
+    <Loading/>{!auth&&hasRemoteApi&&<p role="status">Connecting to the demo. A cold start can take about a minute.</p>}
+  </div></main>;
   const hostedDemo=!!connection.data?.hostedDemo;
   const localDemo=!!connection.data?.localDemo;
   const publicDemo=!!connection.data?.publicDemo;

@@ -9,6 +9,7 @@ services:
   mail:
     ports: !override ["127.0.0.1:58026:8025"]
   redis:
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "25mb", "--maxmemory-policy", "noeviction"]
     ports: !override ["127.0.0.1:56380:6379"]
   storage:
     ports: !override ["127.0.0.1:56434:5000"]

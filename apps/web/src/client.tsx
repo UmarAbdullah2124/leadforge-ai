@@ -2,6 +2,7 @@ import { createContext,useContext } from 'react';
 import { useQuery,useQueryClient } from '@tanstack/react-query';
 import { createClient,type Session,type SupabaseClient } from '@supabase/supabase-js';
 import type { DocumentVisibility, KnowledgeReference, Workspace } from '@leadforge/shared';
+export const hasRemoteApi=!!import.meta.env.VITE_API_ORIGIN;
 export const root=(import.meta.env.VITE_API_ORIGIN||'').replace(/\/$/,'')+'/api/v1';
 
 export class RequestError extends Error {
@@ -39,8 +40,12 @@ export function knowledgeLabel(source: KnowledgeReference) {
   return [source.name,source.page==null?null:'Page '+source.page,'Passage '+source.part].filter(Boolean).join(' · ');
 }
 export async function connect() {
-  const response=await fetch(root+'/config');
-  if(!response.ok) throw new Error('Start the LeadForge API to connect.');
+  const unavailable=()=>new Error(hasRemoteApi
+    ? 'The demo API may still be starting. Wait a moment and retry the connection.'
+    : 'Start the LeadForge API to connect.');
+  const response=await fetch(root+'/config',hasRemoteApi?{signal:AbortSignal.timeout(15_000)}:undefined)
+    .catch(()=>{throw unavailable();});
+  if(!response.ok||!response.headers.get('Content-Type')?.includes('application/json')) throw unavailable();
   const settings=await response.json() as {localDemo:boolean;hostedDemo?:boolean;publicDemo?:boolean;authUrl?:string;authKey?:string};
   const url=settings.hostedDemo ? settings.authUrl : import.meta.env.VITE_SUPABASE_URL || window.location.origin;
   const key=settings.hostedDemo ? settings.authKey : import.meta.env.VITE_SUPABASE_ANON_KEY || settings.authKey;

@@ -40,8 +40,8 @@ The release candidate runs locally with synthetic data, sample AI, and simulated
 - [x] CI workflow and hosting configuration prepared locally.
 - [ ] 48-hour soak and final drain with stable resource trends.
 - [x] Run GitHub Actions on the portfolio source release. [Passing run](https://github.com/UmarAbdullah2124/leadforge-ai/actions/runs/48390573693)
-- [ ] Confirm Oracle Always Free capacity and verify the actual Vercel frontend, OCI API and worker, Supabase, and Redis.
-- [ ] Confirm Caddy forwards the client IP for live admission limits. Rehearse hosted rollback and verify cleanup and the complete fictional workflow with two sessions.
+- [ ] Confirm that the provider accounts accept the free plans without a card. Verify the deployed Vercel frontend, Render API and worker, Supabase, and Key Value.
+- [ ] Verify Render client IP handling, a natural cold start, restart recovery, cleanup, and the full fictional workflow with two sessions on the public URL.
 - [ ] Approved live-provider and OAuth smoke tests for any capability considered for external use.
 - [ ] Launch decisions for data handling, consent, recent-login policy, support, retention, and private beta.
 

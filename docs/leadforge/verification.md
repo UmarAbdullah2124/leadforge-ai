@@ -1,5 +1,22 @@
 # LeadForge AI verification
 
+## Render Free portfolio rehearsal
+
+December 10, 2026. The root Render Blueprint and `vercel.json` passed provider JSON Schema validation. The Blueprint defines one Free Web Service and one private Free Key Value instance. The frontend build, the precompiled backend build, lint, type checking, all 38 unit tests, all 49 API integration tests, and all 16 Chromium desktop and phone tests passed. Vite still reported the existing upstream Zod annotation warnings.
+
+The constrained rehearsal used the production frontend on a separate origin, Linux Docker at 0.1 CPU and 512 MiB for the API and worker together, Redis configured for 25 MiB with persistence disabled, and disposable Supabase Auth, PostgreSQL with pgvector, and private Storage. The separate reviewer worker was stopped before the public-cohort restart checks. A mocked initial HTTP 503 exercised the frontend wake-up message and safe configuration retry.
+
+| Constrained check | Observed result |
+| --- | --- |
+| Memory | Combined service peak **170.3 MiB of 512 MiB** (33.3%), including the local dependency relay. Redis peak **2.1 MiB of 25 MiB**. No out-of-memory kills. |
+| Orderly service restart | A queued qualification survived the restart and completed **35.1 seconds** after the restart was requested. PostgreSQL held one qualification and one successful usage record. |
+| Forced service stop and Key Value restart | A draft was active when the container was killed. The queue entry was absent after Redis restarted. PostgreSQL retained the in-flight job and redispatched it after the approximately two-minute stale-entry window. Recovery completed **116.9 seconds** after the application restart was requested, with one draft and one successful usage record. |
+| Full demo journey | Two independent desktop and phone sessions confirmed sign-in, refresh, isolated workspaces and document citations, admission limits, CRM conversion, follow-up completion, sample qualification and drafting, approved simulated delivery, opt-out enforcement, automation editing, and expiry with private Storage and Auth cleanup. API and row-level isolation checks passed. |
+
+The first CPU-constrained smoke exposed slow startup during runtime TypeScript compilation. The release now compiles the backend in the build step. The final local run also used a fresh Redis connection after restart and recycled stale Windows Docker relay connections to reproduce service interruption without restarting the Docker engine.
+
+The [deployment guide](public-portfolio.md) records setup commands, free-tier budgets, and the hosted verification steps. The actual Render account setup, natural 15-minute sleep, public Vercel URL, provider network and TLS, and hosted resource metrics remain pending. The independent local soak continued running.
+
 ## Oracle deployment packaging
 
 December 10, 2026. The Oracle Compose configuration passed validation with only Caddy publishing TCP ports 80 and 443. The amd64 runtime image built from the locked dependencies. The packaged API returned HTTP 200 for liveness and reported public hosted demo mode, and the packaged worker started. Caddy forwarded both requests over local HTTPS using a localhost certificate. A test Redis key survived a container restart with append-only persistence enabled.

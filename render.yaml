@@ -1,73 +1,82 @@
 # yaml-language-server: $schema=https://render.com/schema/render.yaml.json
-# Apply only after the demo project and its database roles are ready.
+# Public portfolio. Both resources use the Free compute plan.
 previews:
   generation: "off"
 
-services:
-  - type: web
-    name: leadforge-demo-web
-    runtime: node
-    region: singapore
-    plan: 0.5c-512mb
-    autoDeployTrigger: "off"
-    buildCommand: npm ci --include=dev && npm run build
-    startCommand: npm run start:api
-    healthCheckPath: /api/v1/health
+envVarGroups:
+  - name: leadforge-portfolio-runtime
     envVars:
       - key: NODE_VERSION
-        value: "24.22.1"
+        value: "24.16.0"
       - key: NODE_ENV
         value: production
       - key: HOSTED_DEMO
+        value: "true"
+      - key: PUBLIC_DEMO
         value: "true"
       - key: LOCAL_DEMO
         value: "false"
       - key: AI_PROVIDER
         value: sample
+      - key: EMBEDDING_PROVIDER
+        value: sample
+      - key: GOOGLE_LIVE_OUTREACH
+        value: "false"
+      - key: GOOGLE_LIVE_INVITES
+        value: "false"
+      - key: DEMO_TTL_MINUTES
+        value: "120"
+      - key: DEMO_PER_IP_HOUR
+        value: "5"
+      - key: DEMO_MAX_WORKSPACES
+        value: "8"
+      - key: DEMO_TRUST_PROXY_HOPS
+        value: "1"
+
+services:
+  - type: web
+    name: leadforge-portfolio-web
+    runtime: node
+    region: singapore
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev && npm run build:portfolio
+    startCommand: node scripts/start-portfolio.mjs
+    healthCheckPath: /api/v1/health/ready
+    envVars:
+      - fromGroup: leadforge-portfolio-runtime
       - key: SERVE_WEB
-        value: "true"
+        value: "false"
+      - key: LEADFORGE_API_DATABASE_URL
+        sync: false
+      - key: LEADFORGE_WORKER_DATABASE_URL
+        sync: false
+      - key: APP_ORIGIN
+        sync: false
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_PUBLISHABLE_KEY
         sync: false
-      - key: DATABASE_URL
+      - key: SUPABASE_DEMO_AUTH_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_SERVICE_KEY
         sync: false
       - key: DATABASE_CA_BASE64
         sync: false
-
-  - type: worker
-    name: leadforge-demo-worker
-    runtime: node
-    region: singapore
-    plan: 0.5c-512mb
-    autoDeployTrigger: "off"
-    buildCommand: npm ci --include=dev && npm run typecheck
-    startCommand: npm run start:worker
-    envVars:
-      - key: NODE_VERSION
-        value: "24.22.1"
-      - key: NODE_ENV
-        value: production
-      - key: HOSTED_DEMO
-        value: "true"
-      - key: LOCAL_DEMO
-        value: "false"
-      - key: AI_PROVIDER
-        value: sample
-      - key: DATABASE_URL
+      - key: DEMO_PROVISIONER_DATABASE_URL
         sync: false
-      - key: DATABASE_CA_BASE64
+      - key: DEMO_RATE_SECRET
         sync: false
       - key: REDIS_URL
         fromService:
           type: keyvalue
-          name: leadforge-demo-queue
+          name: leadforge-portfolio-queue
           property: connectionString
 
   - type: keyvalue
-    name: leadforge-demo-queue
+    name: leadforge-portfolio-queue
     region: singapore
-    plan: 256mb
+    plan: free
     ipAllowList: []
     maxmemoryPolicy: noeviction
-    persistenceMode: journal-snapshot
+    persistenceMode: "off"

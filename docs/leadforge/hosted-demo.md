@@ -56,7 +56,7 @@ For immediate workspace revocation, remove that reviewer's membership for their 
 ## 4. Apply the Render Blueprint
 
 1. Place the source tree in a private Git repository you control. This checkout currently has no Git metadata or remote. Review the files before pushing. Keep `.env`, `.env.hosted-demo`, CA downloads, and all passwords out of Git. [Render private Git repository access](https://render.com/docs/github)
-2. In [Render](https://dashboard.render.com/), open **New → Blueprint**, connect the private repository, and select its deployment branch. Leave the Blueprint path at `render.yaml`. Review the web, worker, and queue plans and the pricing before choosing **Deploy Blueprint**. The Blueprint disables automatic app deployments. [Render Blueprints](https://render.com/docs/infrastructure-as-code)
+2. In [Render](https://dashboard.render.com/), open **New → Blueprint**, connect the private repository, and select its deployment branch. Set the Blueprint path to `deploy/render/reviewer.yaml` for this optional paid, invite-only setup. The root `render.yaml` is for the free public portfolio. Review the web, worker, and queue plans and the pricing before choosing **Deploy Blueprint**. The Blueprint disables automatic app deployments. [Render Blueprints](https://render.com/docs/infrastructure-as-code)
 3. Supply the prompted values for each named service. Use the same Supabase CA for both services. Copy the Supabase database host exactly as shown in the **Session pooler** connection string.
 
 | Service or machine | Variable | Value |

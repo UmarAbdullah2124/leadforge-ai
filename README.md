@@ -4,7 +4,7 @@
 
 **Explore interactive demo** opens a temporary, private **Demo Agency** workspace with fictional leads and deals. The demo includes CSV import, AI qualification, approval and simulated delivery, opt-out handling, a knowledge assistant with source citations, automation rules, and sales reports. It uses sample AI and requires neither a personal email account nor an API key. Follow the [sales walkthrough](#replay-the-sales-journey) to try the full workflow.
 
-The hosted-mode rehearsal passed locally. The selected deployment uses Vercel, Oracle Always Free, and hosted Supabase, subject to Oracle capacity. Use the [local setup](#windows-setup) to run it now or see the [portfolio deployment guide](docs/leadforge/public-portfolio.md) and [Oracle VM commands](docs/leadforge/oracle-vm.md).
+The portfolio deployment uses Vercel Hobby, Supabase Free, and one Render Free web service for the API and BullMQ worker with Free Key Value. First visits after inactivity may take about a minute. Use the [local setup](#windows-setup) or follow the [free deployment guide](docs/leadforge/public-portfolio.md).
 
 ## Architecture
 

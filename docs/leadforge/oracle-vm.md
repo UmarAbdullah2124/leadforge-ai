@@ -1,6 +1,8 @@
 # Run the LeadForge portfolio backend on Oracle Always Free
 
-The portfolio uses Vercel for the frontend, an Oracle Cloud Infrastructure (OCI) VM for Express, BullMQ, Redis, and Caddy, and a dedicated Supabase project for PostgreSQL, Auth, and private Storage. The worker keeps its existing job, retry, indexing, automation, and workspace-expiry behavior.
+For accounts that already have OCI access, this optional setup uses Vercel for the frontend, an Oracle Cloud Infrastructure (OCI) VM for Express, BullMQ, Redis, and Caddy, and a dedicated Supabase project for PostgreSQL, Auth, and private Storage. The worker keeps its existing job, retry, indexing, automation, and workspace-expiry behavior.
+
+The [default public portfolio setup](public-portfolio.md) uses Render Free.
 
 ## Oracle VM and DNS
 

@@ -1,5 +1,6 @@
 import { createHash,createHmac,randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import type { PoolClient } from 'pg';
 import { demoFixtures,demoId,seedDemoAgency } from '../../../../scripts/demo-fixtures';
@@ -91,7 +92,7 @@ async function populate(db:PoolClient,w:string,email:string) {
   await db.query("insert into memberships(workspace_id,user_id,role) values($1,$1,'owner')",[w]);
   const owners=Object.fromEntries(demoFixtures.workspace.members.map(member=>[member.key,w]));
   await seedDemoAgency(db,w,owners,key=>demoId(w+':'+key));
-  const bytes=await readFile(new URL('../../../../docs/leadforge/fixtures/demo-agency-services.md',import.meta.url));
+  const bytes=await readFile(resolve('docs/leadforge/fixtures/demo-agency-services.md'));
   await db.query(`insert into documents(workspace_id,uploader_id,name,upload_bytes,content_hash,media_type,visibility)
     values($1,$1,'Demo Agency Service Guide.md',$2,$3,'text/markdown','workspace')`,
     [w,bytes,createHash('sha256').update(bytes).digest('hex')]);

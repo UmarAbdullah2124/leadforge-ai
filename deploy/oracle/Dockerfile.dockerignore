@@ -20,6 +20,8 @@
 !packages/shared/src/**
 !scripts/
 !scripts/demo-fixtures.ts
+!scripts/start-portfolio.mjs
+!scripts/build-portfolio.mjs
 !docs/
 !docs/leadforge/
 !docs/leadforge/fixtures/

@@ -64,7 +64,7 @@ services:
 
   worker:
     <<: *server
-    command: ["node", "--import", "tsx", "apps/worker/src/worker.ts"]
+    command: ["node", "--enable-source-maps", "dist/portfolio/worker.mjs"]
     environment:
       <<: *runtime
       DATABASE_URL: ${LEADFORGE_WORKER_DATABASE_URL:?Set the worker role connection}

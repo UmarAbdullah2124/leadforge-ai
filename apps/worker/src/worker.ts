@@ -21,8 +21,9 @@ import { closeDemoPool,expirePublicDemo } from '../../api/src/services/public-de
 import { localDemo } from '../../api/src/auth';
 
 assertHostedRuntime('worker');
+const colocated=publicDemo&&process.env.PORTFOLIO_COLOCATED==='true';
 const redisUrl=process.env.REDIS_URL||'redis://127.0.0.1:56379';
-const dispatchConnection=new Redis(redisUrl,{maxRetriesPerRequest:1});
+const dispatchConnection=new Redis(redisUrl,{maxRetriesPerRequest:1,...(colocated?{commandTimeout:3000}:{})});
 const workerConnection=new Redis(redisUrl,{maxRetriesPerRequest:null});
 const queueName='leadforge-ai';
 const queue=new Queue(queueName,{connection:dispatchConnection});
@@ -163,7 +164,7 @@ async function processJob(record:QueueJob,token?:string) {
     throw error;
   }
 }
-const worker=new Worker(queueName,processJob,{connection:workerConnection,concurrency:3});
+const worker=new Worker(queueName,processJob,{connection:workerConnection,concurrency:colocated?1:3});
 worker.on('error',error=>logEvent('worker_error',{code:errorCode(error)}));
 worker.on('failed',job=>logEvent('ai_job_failed',{job_id:job?.id,queue_attempts:job?.attemptsMade}));
 worker.on('completed',job=>logEvent('ai_job_finished',{job_id:job.id,latency_ms:Date.now()-(job.processedOn||Date.now())}));
@@ -179,7 +180,9 @@ async function dispatch() {
       for(const event of pending) {
         const prev=event.dispatched_at?await queue.getJob(event.job_id):undefined;
         if(!prev) await queue.add('process',{workspaceId:event.workspace_id,id:event.job_id},{jobId:event.job_id,attempts:maxJobAttempts,
-          backoff:{type:'exponential',delay:1000,jitter:.25},removeOnComplete:{age:86400},removeOnFail:{age:604800}});
+          backoff:{type:'exponential',delay:1000,jitter:.25},
+          removeOnComplete:colocated?{age:3600,count:200}:{age:86400},
+          removeOnFail:colocated?{age:86400,count:100}:{age:604800}});
         else if(await prev.isFailed()) await prev.retry('failed');
         else if(await prev.isCompleted()) await prev.retry('completed');
         await db.query('update outbox set dispatched_at=now() where workspace_id=$1 and job_id=$2',[event.workspace_id,event.job_id]);
