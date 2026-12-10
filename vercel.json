@@ -4,14 +4,16 @@
   "installCommand": "npm ci --include=dev",
   "buildCommand": "npm run build:vercel",
   "outputDirectory": "apps/web/dist",
-  "rewrites": [
+  "routes": [
     {
-      "source": "/api/v1/:path*",
-      "destination": "/api/http?__lf_path=:path"
+      "src": "^/api/v1/(.+)$",
+      "dest": "/api/http",
+      "transforms": [{ "type": "request.path", "op": "set", "args": "/api/v1/$1" }]
     },
+    { "handle": "filesystem" },
     {
-      "source": "/((?!api/).*)",
-      "destination": "/index.html"
+      "src": "^/(?!api(?:/|$)).*$",
+      "dest": "/index.html"
     }
   ],
   "regions": [

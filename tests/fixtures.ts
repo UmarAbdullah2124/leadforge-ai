@@ -12,7 +12,7 @@ export async function removeFixtureWorkspace(id:string) {
     for(const table of ['ai_requests','google_jobs','google_meetings','gmail_threads','google_oauth_states','google_connections',
       'assistant_turns','notifications','rule_runs','rule_events','rule_versions','rules','documents','ai_usage','outbox','reply_reviews','jobs','deliveries',
       'approvals','draft_versions','drafts','activities','deal_history','tasks','deals','qualifications','leads','contacts',
-      'companies','idempotency','audit','invitations','memberships']) {
+      'companies','idempotency','audit','invitations','memberships','workspace_erasure']) {
       await db.query('delete from '+table+' where workspace_id=$1',[id]);
     }
     await db.query('delete from workspaces where id=$1',[id]);

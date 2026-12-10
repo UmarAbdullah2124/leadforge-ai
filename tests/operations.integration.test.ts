@@ -108,6 +108,11 @@ it('aggregates fixed cohorts, net closures, aging and current forecasts without 
   await api(w,'get','/reports/export'+period,rep).expect(403);
   await api(w,'get','/reports/analytics'+period+'&owner='+owner.id,rep).expect(422);
   const csv=await api(w,'get','/reports/export'+period).expect(200).expect('Content-Type',/text\/csv/);
+  for(const endpoint of ['/reports/analytics','/reports/export']) {
+    const unknown=await api(w,'get',`${endpoint}${period}&path=caller&__lf_path=caller`).expect(422);
+    expect(unknown.body.error).toMatchObject({code:'INVALID_INPUT',message:expect.stringMatching(/Unrecognized keys/)});
+    await api(w,'get',`${endpoint}${period}&currency=USD&currency=EUR`).expect(422);
+  }
   expect(csv.text).toContain('"\'=FIXTURE()"');
   expect(csv.text).not.toContain('Other workspace only');
   expect((await pool.query("select id from leadforge.audit where workspace_id=$1 and action='Analytics CSV exported'",[w])).rowCount).toBe(1);

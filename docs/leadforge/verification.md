@@ -1,5 +1,17 @@
 # LeadForge AI verification
 
+## Final portfolio release and Reports routing
+
+December 10, 2026. The previous public release reproduced HTTP 422 on `/reports/analytics` and `/reports/export` with and without filters. The Vercel rewrite added `__lf_path` and `path` to the query object. The release uses a Vercel request-path transform to pass the route to Express. The Reports schema still rejects unrecognized keys, including either former routing key when a caller supplies it, and rejects repeated currency values. [Request path transforms](https://vercel.com/docs/project-configuration/vercel-json#request-path-transform)
+
+The protected Vercel candidate loaded Reports on desktop and mobile. Its USD and EUR filters returned separate totals. Moving the reporting end date back one day excluded the temporary EUR deal. The EUR 1,250 pipeline produced a EUR 375 December 2026 weighted estimate, and the downloaded CSV contained that estimate and the chosen filters. A visitor from the second workspace received HTTP 404 for the first workspace's analytics, export, forecast defaults, and deal. The temporary staged access credential was revoked after testing.
+
+The integration suite now covers strict filters on both analytics and export. Several interrupted runs left queued workspace erasure rows in the disposable regression database, which blocked its next privacy test. The test cleanup now removes queued erasure fixtures before deleting their workspace. The local application, active soak, and hosted Supabase project were outside that cleanup.
+
+Local release checks passed lint, type checking, Vercel's configuration schema, the production build, 38 unit tests, 49 API integration tests, and 16 desktop and mobile Chromium tests.
+
+The release retains the patch from `766d919`. The two remaining moderate npm audit entries are `minimatch@10.2.6` and its parent `@vercel/queue`. The affected glob operation is limited to the SDK's local configuration discovery, and the SDK has no call to the affected escape operation. Patched `minimatch` versions are outside the SDK's declared 10.x range. See [the dependency audit](#vercel-queue-sdk-dependency-audit) for the advisory details and mitigation.
+
 ## Vercel Queue SDK dependency audit
 
 December 10, 2026. `npm audit` initially reported five entries, with three high and two moderate. Those entries trace to three advisories across two leaf packages. The remaining package names in the audit are parents in the same dependency chains.
