@@ -31,14 +31,19 @@ const intelligence=[
 ] as const;
 const initials=(name:string)=>name.split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase();
 function Brand(){return <div className="brand"><img src="/leadforge-mark.svg" alt=""/><strong>LeadForge</strong><span>AI</span></div>;}
-function PortfolioEntry({auth,expired=false}:{auth:SupabaseClient;expired?:boolean}) {
+function PortfolioEntry({auth,expired=false,portfolioGemini=false}:{auth:SupabaseClient;expired?:boolean;portfolioGemini?:boolean}) {
   const action=useAction();
+  const [adult,setAdult]=useState(false);
   return <main className="access"><div className="panel access-panel">
     <Brand/><h1>{expired?'Your demo session has ended':'LeadForge AI'}</h1>
     <p>Explore a sales CRM with lead qualification, a knowledge base, and workflow automation. Developed by Umar Abdullah.</p>
-    <p>Your temporary workspace starts with fictional records. Use sample data only. AI and email delivery are simulated.</p>
+    {portfolioGemini?<>
+      <p>This professional portfolio demo uses live Google Gemini and semantic search on prepared fictional examples. Email delivery is simulated.</p>
+      <p>Use fictional data only. Google may use inputs and outputs from Gemini’s free tier to improve its services. <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noreferrer">Gemini terms</a></p>
+      <label className="check"><input type="checkbox" checked={adult} onChange={event=>setAdult(event.target.checked)}/> I am 18 or older and am using this professional demo from a supported region.</label>
+    </>:<p>Your temporary workspace starts with fictional records. Use sample data only. AI and email delivery are simulated.</p>}
     <Failure error={action.error}/>
-    <Btn primary disabled={action.busy} onClick={()=>void action.run(()=>enterPublicDemo(auth))}>
+    <Btn primary disabled={action.busy||portfolioGemini&&!adult} onClick={()=>void action.run(()=>enterPublicDemo(auth,portfolioGemini&&adult))}>
       {action.busy?'Preparing your workspace…':'Explore interactive demo'}
     </Btn>
     {action.busy&&<p role="status">Preparing your workspace</p>}
@@ -119,9 +124,10 @@ export function App(){
   const hostedDemo=!!connection.data?.hostedDemo;
   const localDemo=!!connection.data?.localDemo;
   const publicDemo=!!connection.data?.publicDemo;
-  if(publicDemo&&!session)return <PortfolioEntry auth={auth}/>;
+  const portfolioGemini=!!connection.data?.portfolioGemini;
+  if(publicDemo&&!session)return <PortfolioEntry auth={auth} portfolioGemini={portfolioGemini}/>;
   if(!session||(!hostedDemo&&mode==='reset'))return <Access auth={auth} localDemo={localDemo} hostedDemo={hostedDemo} mode={hostedDemo?'signin':mode} setMode={setMode}/>;
-  return <SignedIn key={session.user.id} session={session} auth={auth} localDemo={localDemo} hostedDemo={hostedDemo} publicDemo={publicDemo} storage={connection.data?.storage}/>;
+  return <SignedIn key={session.user.id} session={session} auth={auth} localDemo={localDemo} hostedDemo={hostedDemo} publicDemo={publicDemo} portfolioGemini={portfolioGemini} storage={connection.data?.storage}/>;
 }
 
 function NewWorkspace({onClose,onCreate}:{onClose:()=>void;onCreate:(id:string)=>void}){
@@ -132,7 +138,7 @@ function NewWorkspace({onClose,onCreate}:{onClose:()=>void;onCreate:(id:string)=
   }}><Field label="Workspace name"><input name="name" required maxLength={120}/></Field>
     <Field label="Timezone"><input name="timezone" defaultValue={Intl.DateTimeFormat().resolvedOptions().timeZone} required/></Field></FormModal>;
 }
-function SignedIn({session,auth,localDemo,hostedDemo,publicDemo,storage}:{session:Session;auth:SupabaseClient;localDemo:boolean;hostedDemo:boolean;publicDemo:boolean;storage?:DirectStorage}){
+function SignedIn({session,auth,localDemo,hostedDemo,publicDemo,portfolioGemini,storage}:{session:Session;auth:SupabaseClient;localDemo:boolean;hostedDemo:boolean;publicDemo:boolean;portfolioGemini:boolean;storage?:DirectStorage}){
   const query=useQueryClient();
   const navigate=useNavigate();
   const [selected,setSelected]=useState(()=>localStorage.getItem('leadforge-workspace:'+session.user.id)||'');
@@ -151,10 +157,10 @@ function SignedIn({session,auth,localDemo,hostedDemo,publicDemo,storage}:{sessio
     const timeout=window.setTimeout(()=>void refreshWorkspaces(),Math.max(0,Date.parse(expiresAt)-Date.now()+500));
     return ()=>window.clearTimeout(timeout);
   },[expiresAt,refreshWorkspaces]);
-  if(publicDemo&&(workspaces.isSuccess&&!w||expiredSession(workspaces.error)))return <PortfolioEntry auth={auth} expired/>;
+  if(publicDemo&&(workspaces.isSuccess&&!w||expiredSession(workspaces.error)))return <PortfolioEntry auth={auth} expired portfolioGemini={portfolioGemini}/>;
   function choose(id:string){setSelected(id);localStorage.setItem('leadforge-workspace:'+session.user.id,id);navigate('/dashboard');}
   async function created(id:string){await workspaces.refetch();choose(id);setCreating(false);}
-  return <Account.Provider value={{auth,session,localDemo,hostedDemo,publicDemo,storage,logout:()=>{void auth.auth.signOut({scope:'local'}).then(()=>{query.removeQueries({queryKey:[session.user.id]});navigate('/dashboard',{replace:true});});},selectWorkspace:choose}}>
+  return <Account.Provider value={{auth,session,localDemo,hostedDemo,publicDemo,portfolioGemini,storage,logout:()=>{void auth.auth.signOut({scope:'local'}).then(()=>{query.removeQueries({queryKey:[session.user.id]});navigate('/dashboard',{replace:true});});},selectWorkspace:choose}}>
     {workspaces.isPending?<Loading/>:workspaces.error?<Failure error={workspaces.error}/>:w?
       <ActiveWorkspace.Provider value={w}><Shell key={w.id} list={list} create={()=>setCreating(true)}/></ActiveWorkspace.Provider>
       :<main className="access"><div className="panel access-panel"><Brand/><h1>{hostedDemo?'Demo access pending':'Your sales workspace'}</h1>
@@ -169,7 +175,7 @@ function SignedIn({session,auth,localDemo,hostedDemo,publicDemo,storage}:{sessio
 }
 function Shell({list,create}:{list:Workspace[];create:()=>void}){
   const w=useWorkspace();
-  const {session,hostedDemo,publicDemo,logout,selectWorkspace}=useAccount();
+  const {session,hostedDemo,publicDemo,portfolioGemini,logout,selectWorkspace}=useAccount();
   const [menu,setMenu]=useState(false);
   const [switcher,setSwitcher]=useState(false);
   const [profile,setProfile]=useState(false);
@@ -230,7 +236,7 @@ function Shell({list,create}:{list:Workspace[];create:()=>void}){
       </header>
       <main className="content" id="main-content" tabIndex={-1}>
         <WorkspaceErasureStatus/>
-        {hostedDemo&&<div className="notice">{publicDemo?'Temporary demo workspace':'Private demo'} · Synthetic records · AI sample output · Simulated email</div>}
+        {hostedDemo&&<div className="notice">{publicDemo?'Temporary demo workspace':'Private demo'} · Fictional records · {portfolioGemini?'Live Gemini and embeddings':'AI sample output'} · Simulated email</div>}
         <Suspense fallback={<Loading/>}><Routes>
           <Route path="/dashboard" element={<Dashboard/>}/><Route path="/leads" element={<LeadList/>}/><Route path="/leads/:id" element={<LeadProfile/>}/>
           <Route path="/pipeline" element={<Pipeline/>}/><Route path="/tasks" element={<Tasks/>}/>

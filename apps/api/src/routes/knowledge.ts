@@ -6,6 +6,8 @@ import { first, rows } from '../db';
 import { ApiError,audit,conflict,invalid,required } from '../domain';
 import { param, staff, type Scoped } from '../http';
 import { knowledgeQuery, retrieveKnowledge } from '../knowledge';
+import { portfolioGemini } from '../demo';
+import { requirePortfolioQuestion } from '../portfolio-ai';
 import { publicDemo,serverlessDemo } from '../demo';
 import { documentStorageKey,knowledgeBucket,loadDocument } from '../storage';
 
@@ -37,6 +39,7 @@ export function knowledgeRoutes(router: Router, scope: Scoped) {
     from documents where workspace_id=$1 order by created_at desc,id limit 100`,[w])));
   router.post('/documents', scope(async({db,w,role,actor,req}) => {
     staff(role);
+    if(portfolioGemini) throw new ApiError(403,'PORTFOLIO_FIXTURES_ONLY','Only the prepared fictional guide can be indexed in the public Gemini demo.');
     if(serverlessDemo&&req.is('application/octet-stream')) throw new ApiError(413,'DIRECT_UPLOAD_REQUIRED','Upload the original through private file storage.');
     if(req.is('application/octet-stream')) await new Promise<void>((resolve,reject)=>
       raw({type:'application/octet-stream',limit:documentLimit,inflate:false})(req,req.res!,error=>error?reject(error):resolve()));
@@ -71,7 +74,7 @@ export function knowledgeRoutes(router: Router, scope: Scoped) {
       and state not in ('Deleting','Delete failed')`,[w,access,hash]));
     return {...duplicate,duplicate:true};
   },202));
-  if(serverlessDemo){
+  if(serverlessDemo&&!portfolioGemini){
     router.post('/document-uploads',scope(async({db,w,actor,role,req})=>{
       staff(role);
       const input=z.strictObject({name:line,bytes:z.number().int().min(1).max(documentLimit),visibility}).parse(req.body);
@@ -145,6 +148,7 @@ export function knowledgeRoutes(router: Router, scope: Scoped) {
   }));
   router.get('/knowledge/search', scope(async({db,w,actor,req}) => {
     const question=z.string().trim().min(2).max(400).parse(req.query.q);
+    if(portfolioGemini) requirePortfolioQuestion(question);
     const parameters=await knowledgeQuery(question,undefined,{w,actor});
     const passages=await retrieveKnowledge(db,w,actor,parameters);
     return req.query.details==='1'?{passages,warning:parameters.warning}:passages;

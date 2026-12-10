@@ -13,6 +13,18 @@ export const priorities = ['High', 'Medium', 'Low'] as const;
 export const purposes = ['Follow-up', 'Introduction', 'Proposal'] as const;
 export const tones = ['Professional', 'Friendly', 'Concise'] as const;
 export const channels = ['Email', 'Manual'] as const;
+export const portfolioKnowledgeQuestions = [
+  'How much does a website redesign cost?',
+  'What happens during website discovery?',
+  'Estimate the expense of rebuilding an online storefront.',
+] as const;
+export const portfolioAssistantQuestions = [
+  ...portfolioKnowledgeQuestions,
+  'Which leads have high priority?',
+  'Which follow-up tasks are overdue?',
+  'Show the pipeline totals by stage.',
+  'Generate a proposal draft for Horizon Commerce.',
+] as const;
 export const messageDirections = ['Incoming', 'Outgoing'] as const;
 export const email = z.email().max(254).transform(value => value.toLowerCase());
 export const id = z.uuid();

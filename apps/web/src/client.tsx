@@ -26,8 +26,8 @@ export async function call<T>(token:string,path:string,options:RequestInit={}) {
 export function request(method:string,data?:unknown,key?:string):RequestInit {
   return {method,body:data===undefined?undefined:JSON.stringify(data),headers:key?{'Idempotency-Key':key}:undefined};
 }
-export async function enterPublicDemo(auth:SupabaseClient) {
-  const tokens=await call<{access_token:string;refresh_token:string}>('','/demo/sessions',request('POST',{}));
+export async function enterPublicDemo(auth:SupabaseClient,adult?:boolean) {
+  const tokens=await call<{access_token:string;refresh_token:string}>('','/demo/sessions',request('POST',adult?{adult:true}:{}));
   const {error}=await auth.auth.setSession(tokens);
   if(error) throw error;
 }
@@ -46,14 +46,15 @@ export async function connect() {
   const response=await fetch(root+'/config',hasRemoteApi?{signal:AbortSignal.timeout(15_000)}:undefined)
     .catch(()=>{throw unavailable();});
   if(!response.ok||!response.headers.get('Content-Type')?.includes('application/json')) throw unavailable();
-  const settings=await response.json() as {localDemo:boolean;hostedDemo?:boolean;publicDemo?:boolean;directUploads?:boolean;authUrl?:string;authKey?:string};
+  const settings=await response.json() as {localDemo:boolean;hostedDemo?:boolean;publicDemo?:boolean;portfolioGemini?:boolean;directUploads?:boolean;authUrl?:string;authKey?:string};
   const url=settings.hostedDemo ? settings.authUrl : import.meta.env.VITE_SUPABASE_URL || window.location.origin;
   const key=settings.hostedDemo ? settings.authKey : import.meta.env.VITE_SUPABASE_ANON_KEY || settings.authKey;
   if(!url||!key) throw new Error('Supabase Auth is disconnected. Configure the frontend URL and publishable key.');
-  return {auth:createClient(url,key),localDemo:settings.localDemo,hostedDemo:!!settings.hostedDemo,publicDemo:!!settings.publicDemo,storage:settings.directUploads?{url,key}:undefined};
+  return {auth:createClient(url,key),localDemo:settings.localDemo,hostedDemo:!!settings.hostedDemo,publicDemo:!!settings.publicDemo,
+    portfolioGemini:!!settings.portfolioGemini,storage:settings.directUploads?{url,key}:undefined};
 }
 export type DirectStorage={url:string;key:string};
-export const Account=createContext<{auth:SupabaseClient;session:Session;localDemo:boolean;hostedDemo:boolean;publicDemo:boolean;storage?:DirectStorage;logout:()=>void;selectWorkspace:(id:string)=>void}>(null!);
+export const Account=createContext<{auth:SupabaseClient;session:Session;localDemo:boolean;hostedDemo:boolean;publicDemo:boolean;portfolioGemini:boolean;storage?:DirectStorage;logout:()=>void;selectWorkspace:(id:string)=>void}>(null!);
 export const ActiveWorkspace=createContext<Workspace>(null!);
 export function useAccount(){return useContext(Account);}
 export function useWorkspace(){return useContext(ActiveWorkspace);}

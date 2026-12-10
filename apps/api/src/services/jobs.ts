@@ -1,7 +1,10 @@
 import { channels,purposes,tones } from '@leadforge/shared';
 import { z } from 'zod';
 import { first } from '../db';
-import { ApiError,incomingReply,invalid,requestOnce,required } from '../domain';
+import { ApiError,incomingReply,invalid,leadQuery,requestOnce,required } from '../domain';
+import type { Lead } from '@leadforge/shared';
+import { portfolioGemini } from '../demo';
+import { portfolioLead,portfolioReply,portfolioReplyId } from '../portfolio-ai';
 import type { WorkspaceActor } from '../http';
 
 export const draftChoices=z.object({purpose:z.enum(purposes).default('Follow-up'),tone:z.enum(tones).default('Professional'),channel:z.enum(channels).default('Email')});
@@ -15,8 +18,12 @@ export async function enqueueJob(c:WorkspaceActor,key:string|undefined,kind:JobK
     if(activityId) {
       const reply=required(await incomingReply(db,w,activityId),'Incoming message is unavailable.');
       if(reply.lead_id!==leadId) invalid('The incoming message belongs to a different lead.');
+      if(portfolioGemini&&(activityId!==portfolioReplyId(w)||reply.body!==portfolioReply.body))
+        throw new ApiError(422,'PORTFOLIO_FIXTURES_ONLY','Choose the prepared fictional incoming message to analyze with Gemini.');
       const existing=await first<{id:string}>(db,"select id from jobs where workspace_id=$1 and activity_id=$2 and state<>'failed'",[w,activityId]);
       if(existing) return existing;
+    } else if(portfolioGemini) {
+      portfolioLead(w,required(await first<Lead>(db,leadQuery+' and l.id=$2',[w,leadId])));
     }
     await db.query('select pg_advisory_xact_lock(hashtextextended($1,1))',[w+actor]);
     if((await db.query("select 1 from jobs where workspace_id=$1 and actor_id=$2 and created_at>now()-interval '1 hour' limit 51",[w,actor])).rowCount!>=50) {

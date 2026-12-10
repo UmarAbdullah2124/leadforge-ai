@@ -7,18 +7,23 @@ The React UI calls the Express API with a Supabase Auth session. The API verifie
 ```mermaid
 flowchart LR
     Browser[Visitor browser] --> Vercel[Vercel Vite frontend]
-    Browser --> API[Render Express API]
+    Browser --> API[Vercel Express function]
     Browser --> Auth[Dedicated Supabase Auth]
     API --> Auth
     API --> PG[(Supabase PostgreSQL and pgvector)]
-    API --> Redis[(Private Render Key Value)]
-    Worker[Render background worker] --> Redis
+    API --> Queue[Vercel Queues]
+    Cron[Supabase Cron] --> Hook[Vercel recovery hook]
+    Hook --> Queue
+    Queue --> Worker[Vercel queue consumer]
     Worker --> PG
     Worker --> Storage[Private Supabase Storage]
-    Worker --> Auth
+    API --> Gemini[Gemini API]
+    Worker --> Gemini
 ```
 
 The public API accepts the configured Vercel origin. A separate provisioner database role reserves capacity using a keyed IP hash and seeds the Demo Agency workspace and knowledge document. Supabase Auth issues a session for a preconfirmed synthetic account. Each identity is the owner of just its private workspace. PostgreSQL RLS and the API enforce expiry while the worker removes private files, dependent rows, and the marked Auth account. The database and queue are dedicated to the portfolio. See the [hosting guide](public-portfolio.md) for limits and rollout checks.
+
+In live Gemini mode, Vercel country metadata and an adult declaration determine demo admission. The API and worker use workspace-specific fixture IDs to authorize the fictional input. The assistant sends approved prompts and verified fixture passages. CRM tool results stay in LeadForge and come from workspace-scoped queries in PostgreSQL. Private quota tables share provider concurrency, reservations, circuit state and cooldowns across serverless instances. Stored document vectors carry the configured model version. For the hosted configuration, see the [Vercel deployment guide](vercel-portfolio.md#enable-live-gemini-in-production).
 
 ## CRM assistant
 

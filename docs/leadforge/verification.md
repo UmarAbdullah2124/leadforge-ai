@@ -1,5 +1,15 @@
 # LeadForge AI verification
 
+## Hosted Gemini and live retrieval
+
+December 11, 2026. The protected Vercel release passed the live Gemini smoke in separate desktop and mobile browser sessions. The demo required the adult declaration and admitted both sessions in a supported region. Documents, citations, and workspace records were isolated. Arbitrary assistant questions and document uploads were rejected. Gmail and Calendar connections and live operations were disabled.
+
+The hosted queue indexed the fictional Markdown guide with 384-dimensional `live:gemini-embedding-001:1` vectors. PostgreSQL confirmed the storefront paraphrase had zero lexical matches, and the live semantic search returned the guide. The assistant cited the USD 12,000 redesign passage, the browser opened the source, and a Gemini tool call returned the second workspace's server-calculated pipeline totals. In the final staged run the cited answer took 10.19 seconds and the pipeline request took 8.10 seconds. Lead qualification, reply analysis, proposal generation and outreach drafting completed through Vercel Queues in 14.81, 12.28, 17.07 and 7.54 seconds. These are individual end-to-end measurements. The reply kept the original “before December 15” qualifier.
+
+Earlier staging found a PostgreSQL quota-query syntax error, a Gemini assistant output validation failure and an overlapping sample worker. The release uses a model-constrained quote selection response and restrictive worker RLS by workspace admission mode. The hosted worker login was verified in both modes. The quota tables grant access to the private worker and API roles and disallow visitor reads. Local PostgreSQL tests verified concurrent reservation, workspace and global limits, provider cooldown and circuit recovery. The network admission limit was observed on the real deployment. The staged smoke reused synthetic browser sessions after reaching that limit. The Gemini account's dashboard-specific limits and real provider quota exhaustion were outside the live smoke.
+
+Local lint, type checking, the production build, 38 unit tests, 51 API integration tests and 16 browser tests passed. The existing two Zod annotation warnings remain. Vercel lists `AI_API_KEY` as a Production Secret. [Public demo](https://leadforge-ai-coral.vercel.app) · [Live deployment configuration](vercel-portfolio.md#enable-live-gemini-in-production)
+
 ## Final portfolio release and Reports routing
 
 December 10, 2026. The previous public release reproduced HTTP 422 on `/reports/analytics` and `/reports/export` with and without filters. The Vercel rewrite added `__lf_path` and `path` to the query object. The release uses a Vercel request-path transform to pass the route to Express. The Reports schema still rejects unrecognized keys, including either former routing key when a caller supplies it, and rejects repeated currency values. [Request path transforms](https://vercel.com/docs/project-configuration/vercel-json#request-path-transform)

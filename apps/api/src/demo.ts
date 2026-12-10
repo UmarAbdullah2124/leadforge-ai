@@ -1,8 +1,13 @@
 import 'dotenv/config';
+import { geminiChatEndpoint,geminiEmbeddingEndpoint } from './provider-json';
 
 export const hostedDemo = process.env.HOSTED_DEMO === 'true';
 export const publicDemo = process.env.PUBLIC_DEMO === 'true';
 export const serverlessDemo = process.env.LEADFORGE_SERVERLESS === 'true';
+export const portfolioGemini = hostedDemo && publicDemo && serverlessDemo && process.env.AI_PROVIDER === 'live';
+export const portfolioCountries = new Set(['PK','IN','US','CA','AU','NZ','SG','JP']);
+export const portfolioChatModel = 'gemini-3.5-flash-lite';
+export const portfolioEmbeddingModel = 'gemini-embedding-001';
 
 export function publicDemoConfig() {
   const auth=demoAuthConfig();
@@ -35,11 +40,11 @@ export function publicDemoConfig() {
 }
 
 export function assertHostedRuntime(service: 'web' | 'worker') {
-  if(serverlessDemo&&(!hostedDemo||!publicDemo)) throw new Error('Vercel requires the public sample demo.');
+  if(serverlessDemo&&(!hostedDemo||!publicDemo)) throw new Error('Vercel requires the public demo.');
   if(publicDemo&&!hostedDemo) throw new Error('PUBLIC_DEMO requires HOSTED_DEMO=true.');
   if (!hostedDemo) return;
-  if (process.env.LOCAL_DEMO === 'true' || process.env.AI_PROVIDER !== 'sample') {
-    throw new Error('Hosted demo requires LOCAL_DEMO=false and AI_PROVIDER=sample.');
+  if (process.env.LOCAL_DEMO === 'true' || (!portfolioGemini&&process.env.AI_PROVIDER !== 'sample')) {
+    throw new Error('Hosted demo requires LOCAL_DEMO=false and an approved AI configuration.');
   }
   if (!process.env.DATABASE_URL) throw new Error('Set the hosted DATABASE_URL.');
   const database = new URL(process.env.DATABASE_URL);
@@ -52,8 +57,14 @@ export function assertHostedRuntime(service: 'web' | 'worker') {
   }
   if (service === 'worker' && !serverlessDemo && !process.env.REDIS_URL) throw new Error('Set the private REDIS_URL for the hosted worker.');
   if(publicDemo) {
-    if(process.env.EMBEDDING_PROVIDER!=='sample'||process.env.GOOGLE_LIVE_OUTREACH==='true'||process.env.GOOGLE_LIVE_INVITES==='true') {
-      throw new Error('Public demo requires sample embeddings and disabled Google external operations.');
+    if(process.env.GOOGLE_LIVE_OUTREACH==='true'||process.env.GOOGLE_LIVE_INVITES==='true' ||
+        process.env.EMBEDDING_PROVIDER!==(portfolioGemini?'live':'sample')) {
+      throw new Error('Public demo requires matching AI and embedding modes and disabled Google external operations.');
+    }
+    if(portfolioGemini && (process.env.VERCEL!=='1' || process.env.AI_API_URL!==geminiChatEndpoint ||
+        process.env.EMBEDDING_API_URL!==geminiEmbeddingEndpoint || process.env.AI_MODEL!==portfolioChatModel ||
+        process.env.EMBEDDING_MODEL!==portfolioEmbeddingModel || !process.env.AI_API_KEY || process.env.EMBEDDING_API_KEY)) {
+      throw new Error('Configure the approved Gemini models with one dedicated server-side key on Vercel.');
     }
     const config=publicDemoConfig();
     if(!localDatabase) {

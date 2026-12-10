@@ -5,8 +5,9 @@ import { logEvent } from '../telemetry';
 
 type Kind='qualify'|'draft'|'reply_extract'|'assistant'|'embedding';
 export interface UsageContext {w:string;actor?:string;reference?:string}
-interface Meter {input:number;output:number;measured:boolean;estimated:boolean}
+interface Meter {context:UsageContext;input:number;output:number;measured:boolean;estimated:boolean}
 const usage=new AsyncLocalStorage<Meter>();
+export const currentAiContext=()=>usage.getStore()?.context;
 
 export function noteProviderUsage(raw:unknown,input:string,output:string) {
   const meter=usage.getStore();
@@ -34,7 +35,7 @@ export async function trackAi<T>(ctx:UsageContext,kind:Kind,run:()=>Promise<T>,e
   const receipt=await transaction(db=>first<{id:string|null}>(db,
     'select reserve_ai_request($1,$2,$3,$4,$5) id',[ctx.w,kind,mode,model,ctx.reference??null]),ctx.actor,meterPool);
   if(!receipt?.id) throw new ApiError(429,'AI_QUOTA','The workspace hourly AI allowance has been reached. Try again later or continue manually.');
-  const meter:Meter={input:0,output:0,measured:false,estimated:false};
+  const meter:Meter={context:ctx,input:0,output:0,measured:false,estimated:false};
   const start=performance.now();
   let status='failed';
   try {

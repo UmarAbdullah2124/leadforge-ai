@@ -4,7 +4,7 @@
 
 [Open the live portfolio demo](https://leadforge-ai-coral.vercel.app)
 
-**Explore interactive demo** opens a temporary, private **Demo Agency** workspace with fictional leads and deals. The demo includes CSV import, AI qualification, approval and simulated delivery, opt-out handling, a knowledge assistant with source citations, automation rules, and sales reports. It uses sample AI and requires neither a personal email account nor an API key. Follow the [sales walkthrough](#replay-the-sales-journey) to try the full workflow.
+**Explore interactive demo** opens a temporary, private **Demo Agency** workspace with fictional leads and deals. The public Gemini mode uses Gemini 3.5 Flash-Lite for qualification, reply analysis, outreach and proposals, and assistant tool calls. Gemini Embedding 001 powers semantic search and citations from the prepared service guide. The demo is for adults in supported regions and needs no visitor API key or email connection. Email delivery is simulated. Use the [sales walkthrough](#replay-the-sales-journey) to run the offline sample workflow locally.
 
 The hosted portfolio uses Vercel Hobby for the frontend, API and queue consumer, with Supabase Free for the database, Auth, private Storage and scheduled recovery. Docker, Redis and BullMQ remain the local development environment. Use the [local setup](#windows-setup) or follow the [Vercel deployment guide](docs/leadforge/vercel-portfolio.md).
 
@@ -15,7 +15,8 @@ The hosted portfolio uses Vercel Hobby for the frontend, API and queue consumer,
 | React, TypeScript, and Vite | CRM, accessible pipeline controls, review dialogs, and reporting |
 | Express and Supabase Auth | Session verification, workspace authorization, and temporary demo provisioning |
 | PostgreSQL, pgvector, and Supabase Storage | CRM data, row-level isolation, hybrid document retrieval, and private files |
-| BullMQ worker and Redis | Durable AI jobs, indexing, workflow automation, and demo expiry cleanup |
+| Vercel Queues and Supabase Cron | Hosted queue delivery and PostgreSQL-backed recovery for AI jobs, indexing, automations, and demo cleanup |
+| BullMQ worker and Redis | Persistent worker for the local Docker environment |
 
 AI suggestions require review before changing CRM records or approving delivery. The PostgreSQL outbox drives background work, and model-version checks keep sample and Gemini vectors separate. [Architecture and ERD](docs/leadforge/architecture.md)
 

@@ -5,6 +5,8 @@ import type { WorkspaceActor } from '../http';
 import { groundedAnswer,knowledgeSourceId } from '../knowledge';
 import { actionView,prepareAction,saveAction,type Proposal } from './actions';
 import { livePlan,requestedAction,samplePlan } from './planner';
+import { portfolioGemini } from '../demo';
+import { portfolioKnowledgeQuestion } from '../portfolio-ai';
 import { toolTurn } from './tools';
 
 type Reply=Omit<AssistantTurn,'id'|'question'|'action'>;
@@ -87,10 +89,10 @@ export async function answerAssistant(c:WorkspaceActor,question:string):Promise<
   const history=await readHistory(c,5);
   const focused=history.map(turn=>turn.records.filter(item=>item.kind==='lead')).find(items=>items.length===1)?.[0];
   const signal=AbortSignal.timeout(28000);
-  const tools=toolTurn(c,signal);
+  const tools=toolTurn(c,signal,portfolioGemini?portfolioKnowledgeQuestion(question):undefined);
   let plan;
   try {
-    plan=process.env.AI_PROVIDER==='live'?await livePlan(question,tools,c.date,signal,focused)
+    plan=process.env.AI_PROVIDER==='live'?await livePlan(question,tools,c.date,signal,focused,portfolioGemini?w:undefined)
       :await samplePlan(question,tools,c.date,focused);
     signal.throwIfAborted();
   } catch(error) {

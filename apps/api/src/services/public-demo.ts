@@ -1,12 +1,11 @@
 import { createHash,createHmac,randomBytes } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import type { PoolClient } from 'pg';
 import { demoFixtures,demoId,seedDemoAgency } from '../../../../scripts/demo-fixtures';
 import { connectDatabase,first,transaction } from '../db';
 import { publicDemo,publicDemoConfig } from '../demo';
 import { ApiError,required } from '../domain';
+import { portfolioDocumentBytes,portfolioDocumentId,portfolioReply,portfolioReplyId } from '../portfolio-ai';
 import { clearDocumentPrefix } from '../storage';
 import { errorCode,logEvent } from '../telemetry';
 import { lockWorkspace } from './lifecycle';
@@ -42,7 +41,7 @@ function clients() {
   };
 }
 
-export async function startPublicDemo(ip:string) {
+export async function startPublicDemo(ip:string,admitGemini=false) {
   const config=publicDemoConfig();
   const clientKey=createHmac('sha256',config.rateSecret).update(ip).digest('hex');
   const dbPool=provisionerPool();
@@ -57,8 +56,10 @@ export async function startPublicDemo(ip:string) {
     if(totals.recent>=20||totals.active>=config.maxWorkspaces) {
       throw new ApiError(429,'DEMO_CAPACITY','The demo is busy. Try again in a few minutes.');
     }
-    return required(await first<{id:string;expires_at:Date}>(db,`insert into demo_visitors(client_key,expires_at,cleanup_at)
-      values($1,now()+$2::int*interval '1 minute',now()+interval '2 minutes') returning id,expires_at`,[clientKey,config.ttlMinutes]));
+    const timing="now()+$2::int*interval '1 minute',now()+interval '2 minutes'";
+    return required(await first<{id:string;expires_at:Date}>(db,admitGemini?`insert into demo_visitors(client_key,expires_at,cleanup_at,gemini_admitted_at)
+      values($1,${timing},now()) returning id,expires_at`:`insert into demo_visitors(client_key,expires_at,cleanup_at)
+      values($1,${timing}) returning id,expires_at`,[clientKey,config.ttlMinutes]));
   },undefined,dbPool);
   const id=reservation.id;
   const email=emailFor(id);
@@ -71,7 +72,7 @@ export async function startPublicDemo(ip:string) {
       const created=await admin.createUser({id,email,password,email_confirm:true,
         user_metadata:{name:'Demo Visitor'},app_metadata:{leadforge_demo:id}});
       if(created.error||created.data.user?.id!==id) throw new Error('Demo Auth account could not be provisioned');
-      await populate(db,id,email);
+      await populate(db,id,email,admitGemini);
       const login=await visitor.signInWithPassword({email,password});
       if(login.error||!login.data.session||login.data.user?.id!==id) throw new Error('Demo session could not be issued');
       await db.query('update demo_visitors set cleanup_at=expires_at where id=$1',[id]);
@@ -84,18 +85,21 @@ export async function startPublicDemo(ip:string) {
   }
 }
 
-async function populate(db:PoolClient,w:string,email:string) {
+async function populate(db:PoolClient,w:string,email:string,admitGemini:boolean) {
   await db.query("insert into profiles(id,name,email) values($1,'Demo Visitor',$2)",[w,email]);
   await db.query(`insert into workspaces(id,name,timezone,demo_date,created_by,public_demo_expires_at,ai_hourly_limit)
     select id,$2,$3,$4,id,expires_at,40 from demo_visitors where id=$1`,
     [w,demoFixtures.workspace.name,demoFixtures.timeZone,demoFixtures.asOf]);
   await db.query("insert into memberships(workspace_id,user_id,role) values($1,$1,'owner')",[w]);
   const owners=Object.fromEntries(demoFixtures.workspace.members.map(member=>[member.key,w]));
-  await seedDemoAgency(db,w,owners,key=>demoId(w+':'+key));
-  const bytes=await readFile(resolve('docs/leadforge/fixtures/demo-agency-services.md'));
-  await db.query(`insert into documents(workspace_id,uploader_id,name,upload_bytes,content_hash,media_type,visibility)
-    values($1,$1,'Demo Agency Service Guide.md',$2,$3,'text/markdown','workspace')`,
-    [w,bytes,createHash('sha256').update(bytes).digest('hex')]);
+  await seedDemoAgency(db,w,owners,key=>demoId(w+':'+key),!admitGemini);
+  if(admitGemini) await db.query(`insert into activities(workspace_id,id,lead_id,title,body,source,source_ref,date,direction)
+    values($1,$2,$3,$4,$5,'Incoming email','portfolio-synthetic-reply',$6,'Incoming')`,
+    [w,portfolioReplyId(w),demoId(w+':'+portfolioReply.lead),portfolioReply.title,portfolioReply.body,demoFixtures.asOf]);
+  const bytes=await portfolioDocumentBytes();
+  await db.query(`insert into documents(workspace_id,id,uploader_id,name,upload_bytes,content_hash,media_type,visibility)
+    values($1,$2,$1,'Demo Agency Service Guide.md',$3,$4,'text/markdown','workspace')`,
+    [w,portfolioDocumentId(w),bytes,createHash('sha256').update(bytes).digest('hex')]);
 }
 
 export async function expirePublicDemo() {

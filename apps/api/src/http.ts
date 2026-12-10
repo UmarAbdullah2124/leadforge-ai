@@ -7,8 +7,8 @@ import { z } from 'zod';
 import type { User } from '@supabase/supabase-js';
 import { id, line, type Role } from '@leadforge/shared';
 import { authKey,localAuthUrl,localDemo,proxyLocalAuth,verifiedUser } from './auth';
-import { first, localDate, rows, transaction } from './db';
-import { demoAuthConfig,hostedDemo,publicDemo,publicDemoConfig,serverlessDemo } from './demo';
+import { first, localDate, meterPool, rows, transaction } from './db';
+import { demoAuthConfig,hostedDemo,portfolioCountries,portfolioGemini,publicDemo,publicDemoConfig,serverlessDemo } from './demo';
 import { ApiError, audit, invalid, required } from './domain';
 import { automationRoutes } from './routes/automation';
 import { assistantRoutes } from './routes/assistant';
@@ -45,6 +45,11 @@ export function requestKey(req: Request) { return z.string().trim().min(1).max(1
 
 export function managedDemoAccess() {
   if (hostedDemo) throw new ApiError(403,'DEMO_ACCESS_MANAGED','The demo operator manages reviewer access.');
+}
+
+function requirePortfolioRegion(req:Request) {
+  if(portfolioGemini&&!portfolioCountries.has(req.get('x-vercel-ip-country')??''))
+    throw new ApiError(403,'DEMO_REGION','Live Gemini access is unavailable in this region.');
 }
 
 export function createApp() {
@@ -99,7 +104,8 @@ export function createApp() {
       const [database,queue,auth,provisioner]=await Promise.all([
         transaction(db=>first<{ready:boolean}>(db,`select to_regclass('leadforge.ai_requests') is not null
           and (not $1::boolean or session_user='lf_demo_api' and current_user='authenticated')
-          and (not $2::boolean or to_regclass('leadforge.worker_leases') is not null) as ready`,[hostedDemo,serverlessDemo]),
+          and (not $2::boolean or to_regclass('leadforge.worker_leases') is not null)
+          and (not $3::boolean or to_regclass('leadforge.gemini_attempts') is not null) as ready`,[hostedDemo,serverlessDemo,portfolioGemini]),
         '00000000-0000-0000-0000-000000000000'),
         redis?.ping()??Promise.resolve('PONG'),localDemo?fetch(localAuthUrl+'/health',{signal:AbortSignal.timeout(1500)}).then(response=>response.ok):true,
         demoDatabaseReady(),
@@ -115,13 +121,15 @@ export function createApp() {
   api.get('/health/ready',ready);
   api.get('/health',hostedDemo?ready:live);
   api.get('/config',(_req,res)=>{
-    res.json({ localDemo, hostedDemo, publicDemo, directUploads:serverlessDemo, authUrl:publicAuth?.url, authKey:publicAuth?.key || (localDemo?authKey():undefined) });
+    res.json({ localDemo, hostedDemo, publicDemo, portfolioGemini, directUploads:serverlessDemo&&!portfolioGemini, authUrl:publicAuth?.url, authKey:publicAuth?.key || (localDemo?authKey():undefined) });
   });
   if(portfolio) api.post('/demo/sessions',async(req,res)=>{
     if(req.get('Origin')!==portfolio.origin||!req.is('application/json')) throw new ApiError(403,'DEMO_ORIGIN','Open the interactive demo from the portfolio page.');
-    z.strictObject({}).parse(req.body);
+    requirePortfolioRegion(req);
+    if(portfolioGemini) z.strictObject({adult:z.literal(true)}).parse(req.body);
+    else z.strictObject({}).parse(req.body);
     try {
-      res.status(201).json(await startPublicDemo(req.ip||'unknown'));
+      res.status(201).json(await startPublicDemo(req.ip||'unknown',portfolioGemini));
     } catch(error) {
       if(error instanceof ApiError&&error.status===429) res.set('Retry-After',error.code==='DEMO_RATE_LIMIT'?'3600':'300');
       throw error;
@@ -130,10 +138,14 @@ export function createApp() {
   api.get('/openapi.json',(_req,res)=>{res.sendFile('openapi.json',{root:import.meta.dirname});});
   googleCallback(api);
   api.use(async (req,res,next)=>{
+    requirePortfolioRegion(req);
     const bearer=req.get('Authorization')?.match(/^Bearer (\S+)$/i)?.[1];
     if (!bearer) throw new ApiError(401,'UNAUTHENTICATED','Sign in to continue.');
     const user=await verifiedUser(bearer);
     if (!user) throw new ApiError(401,'UNAUTHENTICATED','Sign in again to continue.');
+    if(portfolioGemini&&!(await transaction(db=>first<{eligible:boolean}>(db,
+      'select portfolio_ai_eligible($1) eligible',[user.id]),undefined,meterPool))?.eligible)
+      throw new ApiError(401,'DEMO_SESSION','Start a new demo session and confirm the Gemini access requirements.');
     res.locals.user=user;
     next();
   });

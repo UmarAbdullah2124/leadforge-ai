@@ -5,7 +5,10 @@ import {
   boundedProviderJson,geminiChatEndpoint,geminiEmbeddingEndpoint,ProviderRequestError,
   providerRetryDelay,rejectProviderResponse
 } from './provider-json';
-import { logEvent } from './telemetry';
+import { errorCode,logEvent } from './telemetry';
+import { portfolioGemini } from './demo';
+import { currentAiContext } from './services/ai-usage';
+import { acquirePortfolioGemini,releasePortfolioGemini } from './services/portfolio-gemini-quota';
 
 type Attempt={attempt:number;operation:string;http_status?:number;error?:string;transport_code?:string;queue_ms:number;elapsed_ms:number};
 const attemptObserver=new AsyncLocalStorage<(attempt:Attempt)=>void>();
@@ -19,21 +22,32 @@ export function withSingleProviderAttempt<T>(run:()=>Promise<T>) {
   return singleAttempt.run(true,run);
 }
 
-async function geminiPermit(url:string,key:string,model:string,signal:AbortSignal) {
+async function geminiPermit(url:string,key:string,model:string,body:string,signal:AbortSignal) {
   const deadline=performance.now()+2500;
   for(;;) {
     signal.throwIfAborted();
-    const result=await acquireGeminiPermit(url,key,model).catch(()=>{
+    let waitMs=220;
+    try {
+      if(portfolioGemini) {
+        const permit=await acquirePortfolioGemini(currentAiContext()?.w,model,body);
+        if(permit) return (outcome:ProviderOutcome,hint:number)=>releasePortfolioGemini(permit,outcome,hint);
+      } else {
+        const result=await acquireGeminiPermit(url,key,model);
+        if(result.kind==='allowed') return (outcome:ProviderOutcome,hint:number)=>releaseGeminiPermit(result.permit,outcome,hint);
+        waitMs=result.waitMs;
+        if(result.kind==='cooldown')
+          throw new ProviderRequestError('PROVIDER_RATE_LIMIT','The AI provider requested a pause. Try again after the waiting period.',true,waitMs);
+        if(result.kind==='circuit')
+          throw new ProviderRequestError('PROVIDER_UNAVAILABLE','The AI provider is temporarily unavailable. Try again after the waiting period.',true,waitMs);
+      }
+    } catch(error) {
+      if(error instanceof ProviderRequestError) throw error;
+      logEvent('ai_provider_coordination_error',{provider:'gemini',code:errorCode(error)});
       throw new ProviderRequestError('PROVIDER_UNAVAILABLE','AI request coordination is temporarily unavailable. Try again later.',true,2000);
-    });
-    if(result.kind==='allowed') return result.permit;
-    if(result.kind==='cooldown')
-      throw new ProviderRequestError('PROVIDER_RATE_LIMIT','The AI provider requested a pause. Try again after the waiting period.',true,result.waitMs);
-    if(result.kind==='circuit')
-      throw new ProviderRequestError('PROVIDER_UNAVAILABLE','The AI provider is temporarily unavailable. Try again after the waiting period.',true,result.waitMs);
-    if(performance.now()+result.waitMs>=deadline)
+    }
+    if(performance.now()+waitMs>=deadline)
       throw new ProviderRequestError('PROVIDER_BUSY','The AI provider queue is busy. Try again shortly.',true,1000);
-    await sleep(result.waitMs,undefined,{signal});
+    await sleep(waitMs,undefined,{signal});
   }
 }
 
@@ -48,7 +62,8 @@ type ProviderRequest={url:string;key:string;model:string;body:unknown;maxBytes:n
 
 async function providerAttempt(input:ProviderRequest,gemini:boolean,attempt:number,budgetSignal:AbortSignal,remaining:number) {
   const start=performance.now();
-  const permit=gemini?await geminiPermit(input.url,input.key,input.model,budgetSignal):undefined;
+  const body=JSON.stringify(input.body);
+  const release=gemini?await geminiPermit(input.url,input.key,input.model,body,budgetSignal):undefined;
   const started=performance.now();
   const attemptSignal=AbortSignal.timeout(Math.max(1,Math.trunc(Math.min(input.timeoutMs,remaining-(started-start)))));
   const signal=AbortSignal.any([attemptSignal,budgetSignal]);
@@ -56,8 +71,9 @@ async function providerAttempt(input:ProviderRequest,gemini:boolean,attempt:numb
   let failure:ProviderRequestError|undefined;
   let httpStatus:number|undefined;
   try {
+    signal.throwIfAborted();
     const response=await fetch(input.url,{method:'POST',headers:{Authorization:'Bearer '+input.key,'Content-Type':'application/json'},
-      body:JSON.stringify(input.body),redirect:'error',signal});
+      body,redirect:'error',signal});
     httpStatus=response.status;
     if(!response.ok) await rejectProviderResponse(response);
     return await boundedProviderJson(response,input.maxBytes);
@@ -72,12 +88,12 @@ async function providerAttempt(input:ProviderRequest,gemini:boolean,attempt:numb
     outcome=failure.code==='PROVIDER_RATE_LIMIT'?'rate':failure.retryable?'transient':'reachable';
     throw failure;
   } finally {
-    if(permit) {
+    if(release) {
       const details:Attempt={attempt,operation:input.operation,http_status:httpStatus,error:failure?.code,
         transport_code:failure?.transportCode,queue_ms:Math.round(started-start),elapsed_ms:Math.round(performance.now()-started)};
       logEvent('ai_provider_attempt',{provider:'gemini',...details});
       attemptObserver.getStore()?.(details);
-      await releaseGeminiPermit(permit,outcome,failure?.retryAfterMs??0)
+      await release(outcome,failure?.retryAfterMs??0)
         .catch(()=>logEvent('ai_provider_coordination_error',{provider:'gemini',operation:input.operation}));
     }
   }

@@ -50,7 +50,7 @@ export function settingsRoutes(router:Router,scope:Scoped) {
       from audit a left join memberships m on (m.workspace_id,m.user_id)=(a.workspace_id,a.actor_id)
       left join profiles p on p.id=m.user_id where a.workspace_id=$1 order by a.created_at desc limit 50`,[w]),
     invitations:role!=='owner'?[]:await rows(db,'select id,email,role,expires_at,used_at from invitations where workspace_id=$1 order by expires_at desc limit 30',[w]),
-    ai:process.env.AI_PROVIDER==='live'?(process.env.AI_API_KEY?'Live provider configured':'Live provider disconnected'):'AI sample output',
+    ai:process.env.AI_PROVIDER==='live'?(process.env.AI_API_KEY?'Live · '+(process.env.AI_MODEL??'model unavailable'):'Live provider disconnected'):'AI sample output',
   })));
   router.patch('/settings',scope(async({db,w,role,req,actor})=>{
     managedDemoAccess();

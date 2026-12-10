@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { calculateScore,type Lead,type Activity } from '@leadforge/shared';
+import { calculateScore,purposes,tones,channels,type Lead,type Activity } from '@leadforge/shared';
 import { first,rows,transaction } from '../../api/src/db';
 import { ApiError,audit,incomingReply,leadQuery,replyRequestsProposal } from '../../api/src/domain';
 import { knowledgeQuery,knowledgeSourceId,retrieveKnowledge } from '../../api/src/knowledge';
@@ -9,6 +9,8 @@ import { workingWorkspace } from '../../api/src/services/lifecycle';
 import { trackAi } from '../../api/src/services/ai-usage';
 import { logEvent } from '../../api/src/telemetry';
 import { draft,extractReply,qualify,type Input } from './providers';
+import { portfolioGemini } from '../../api/src/demo';
+import { portfolioDraftQuery,portfolioLead,portfolioReply,portfolioReplyId } from '../../api/src/portfolio-ai';
 
 const envelope=z.object({workspaceId:z.uuid(),id:z.uuid()});
 interface JobRow { id:string; lead_id:string; activity_id:string|null; actor_id:string; kind:'qualify'|'draft'|'reply_extract'; state:string;
@@ -57,17 +59,21 @@ export async function runAiJob(data:unknown,attemptsMade:number,serverless=false
   const {job,reply,input}=prepared;
   if(!job||!input) return;
   try {
-    const choices={purpose:job.payload.purpose||'Follow-up',tone:job.payload.tone||'Professional',channel:job.payload.channel||'Email'};
+    const choices={purpose:purposes.find(value=>value===job.payload.purpose)??'Follow-up',
+      tone:tones.find(value=>value===job.payload.tone)??'Professional',channel:channels.find(value=>value===job.payload.channel)??'Email'};
+    if(portfolioGemini&&reply&&(job.activity_id!==portfolioReplyId(w)||reply.body!==portfolioReply.body))
+      throw new ApiError(422,'PORTFOLIO_FIXTURES_ONLY','Choose the prepared fictional incoming message to analyze with Gemini.');
+    const providerInput=portfolioGemini&&!reply?portfolioLead(w,input.lead):input;
     const search=job.kind==='draft'?await transaction(async db=>await workingWorkspace(db,w)?
-      knowledgeQuery([input.lead.confirmed.service,input.lead.brief].filter(Boolean).join(' ').slice(0,400),undefined,{w,reference:id}):null):null;
+      knowledgeQuery(portfolioGemini?portfolioDraftQuery:[input.lead.confirmed.service,input.lead.brief].filter(Boolean).join(' ').slice(0,400),undefined,{w,reference:id}):null):null;
     const knowledge=search?await transaction(db=>retrieveKnowledge(db,w,job.actor_id,search,true)):[];
     const result=await transaction(async db=>{
       if(!await workingWorkspace(db,w)||!await eligible(db,w,job)) return null;
       return trackAi({w,reference:id},job.kind,async()=>{
         if(process.env.NODE_ENV==='test'&&process.env.SOAK_SAMPLE_FAULTS==='true'&&process.env.AI_PROVIDER==='sample'&&
           attemptsMade===0&&(w===process.env.SOAK_FAULT_WORKSPACE||id.startsWith('0'))) throw new Error('Synthetic sample provider timeout');
-        return withSingleProviderAttempt(async()=>reply?extractReply(reply.body):
-          job.kind==='qualify'?qualify(input):draft(input,choices,job.actor,knowledge));
+        return withSingleProviderAttempt(async()=>reply?extractReply(portfolioGemini?portfolioReply.body:reply.body):
+          job.kind==='qualify'?qualify(providerInput):draft(providerInput,choices,portfolioGemini?'Demo Visitor':job.actor,knowledge));
       });
     });
     if(!result) {
@@ -123,14 +129,14 @@ export async function runAiJob(data:unknown,attemptsMade:number,serverless=false
       await audit(db,w,job.actor_id,action,id,{provider:result.provider,activityId:job.activity_id??undefined});
     });
   } catch(error) {
-    const quota=error instanceof ApiError&&error.status===429;
+    const terminal=error instanceof ApiError&&(error.status===429||error.code==='PORTFOLIO_FIXTURES_ONLY');
     const failure=error instanceof ProviderRequestError?error:undefined;
     const attempt=job.attempts+1;
     const delay=failure?.retryable?providerRetryDelay(attempt,failure):serverless?1000*2**(attempt-1):0;
-    const final=quota||attempt>=maxJobAttempts||!!(failure&&(!failure.retryable||delay>300000));
+    const final=terminal||attempt>=maxJobAttempts||!!(failure&&(!failure.retryable||delay>300000));
     const waiting=final?failure?.retryAfterMs??0:delay;
     const retryAt=waiting>0?new Date(Date.now()+waiting):null;
-    const message=quota?error.message:failure?.message??'AI could not complete this request. Retry or use manual editing.';
+    const message=terminal?error.message:failure?.message??'AI could not complete this request. Retry or use manual editing.';
     await transaction(async db=>{
       const changed=await db.query("update jobs set state=$3,error=$4,retry_at=$5,updated_at=now() where workspace_id=$1 and id=$2 and state='running' and attempts=$6",
         [w,id,final?'failed':'queued',message,retryAt,attempt]);

@@ -9,6 +9,18 @@ begin
   end if;
 end $$;
 
+-- Keep queued live and sample work separate across deployments sharing the same database.
+grant execute on function leadforge.portfolio_worker_workspace(uuid) to lf_demo_worker;
+do $$ declare item text; column_name text;
+begin
+  foreach item in array array['workspaces','jobs','outbox','documents','document_chunks','qualifications','draft_versions','ai_requests','ai_usage'] loop
+    column_name=case when item='workspaces' then 'id' else 'workspace_id' end;
+    execute format('drop policy if exists portfolio_worker_mode on leadforge.%I',item);
+    execute format('create policy portfolio_worker_mode on leadforge.%I as restrictive to lf_demo_worker using (leadforge.portfolio_worker_workspace(%I)) with check (leadforge.portfolio_worker_workspace(%I))',
+      item,column_name,column_name);
+  end loop;
+end $$;
+
 grant authenticated to lf_demo_api;
 
 grant usage on schema leadforge, extensions to lf_demo_worker;
@@ -59,3 +71,17 @@ end $$;
 grant select,insert,update,delete on leadforge.worker_leases to lf_demo_worker;
 drop policy if exists demo_worker_lease on leadforge.worker_leases;
 create policy demo_worker_lease on leadforge.worker_leases to lf_demo_worker using (true) with check (true);
+
+-- Portfolio Gemini shares limits across the private API and queue worker logins.
+grant usage on schema leadforge to lf_demo_api;
+grant execute on function leadforge.portfolio_ai_eligible(uuid) to lf_demo_api,lf_demo_worker;
+grant select,insert,update,delete on leadforge.gemini_attempts,leadforge.gemini_circuits to lf_demo_api,lf_demo_worker;
+do $$ declare role_name text; table_name text;
+begin
+  foreach role_name in array array['lf_demo_api','lf_demo_worker'] loop
+    foreach table_name in array array['gemini_attempts','gemini_circuits'] loop
+      execute format('drop policy if exists %I on leadforge.%I',role_name,table_name);
+      execute format('create policy %I on leadforge.%I to %I using (true) with check (true)',role_name,table_name,role_name);
+    end loop;
+  end loop;
+end $$;

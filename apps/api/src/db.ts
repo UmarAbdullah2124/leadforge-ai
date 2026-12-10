@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { Pool, type PoolClient, type QueryResultRow } from 'pg';
+import { portfolioGemini } from './demo';
 import { errorCode,logEvent } from './telemetry';
 export function connectDatabase(connectionString: string | undefined, caBase64?: string, max = 12) {
   if (caBase64 && connectionString && /[?&]ssl(mode|cert|key|rootcert)?=/i.test(connectionString)) {
@@ -26,7 +27,7 @@ export async function transaction<T>(run: (db: PoolClient) => Promise<T>, actor?
     if (actor) {
       await db.query('set local role authenticated');
       await db.query("select set_config('request.jwt.claim.sub',$1,true), set_config('request.jwt.claims',$2,true)", [actor, JSON.stringify({ sub: actor, role: 'authenticated' })]);
-    }
+    } else if(portfolioGemini) await db.query("select set_config('leadforge.portfolio_gemini','on',true)");
     const result = await run(db);
     await db.query('commit');
     return result;

@@ -5,12 +5,15 @@ import { answerAssistant,assistantHistory,assistantTurn } from '../assistant/tur
 import { param,requestKey,type Scoped } from '../http';
 import { requestOnce } from '../domain';
 import { trackAi } from '../services/ai-usage';
+import { portfolioGemini } from '../demo';
+import { requirePortfolioQuestion } from '../portfolio-ai';
 
 export function assistantRoutes(router:Router,scope:Scoped) {
   router.get('/assistant/turns',scope(c=>assistantHistory(c)));
   router.get('/assistant/turns/:id',scope(c=>assistantTurn(c,param(c.req))));
   router.post('/ai/chat',scope(async c=>{
     const {question}=z.strictObject({question:z.string().trim().min(2).max(400)}).parse(c.req.body);
+    if(portfolioGemini) requirePortfolioQuestion(question,true);
     const run=()=>trackAi({w:c.w,actor:c.actor},'assistant',()=>answerAssistant(c,question));
     if(c.req.get('Idempotency-Key')===undefined) return run();
     const key=requestKey(c.req);

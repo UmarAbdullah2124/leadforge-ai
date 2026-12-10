@@ -1,12 +1,13 @@
 import { useEffect,useState } from 'react';
 import { BookOpen,FileText } from 'lucide-react';
 import { Link,useSearchParams } from 'react-router-dom';
-import { documentLimit,type KnowledgeDocument,type KnowledgePassage } from '@leadforge/shared';
-import { knowledgeHref,knowledgeLabel,request,useData,useWorkspaceApi } from '../client';
+import { documentLimit,portfolioKnowledgeQuestions,type KnowledgeDocument,type KnowledgePassage } from '@leadforge/shared';
+import { knowledgeHref,knowledgeLabel,request,useAccount,useData,useWorkspaceApi } from '../client';
 import { Btn,Empty,Failure,Field,FormModal,Heading,Loading,Modal,Status,dateLabel,useAction } from '../ui';
 
 export function Knowledge(){
   const api=useWorkspaceApi();
+  const {portfolioGemini}=useAccount();
   const query=useData<KnowledgeDocument[]>('/documents');
   const [params,setParams]=useSearchParams();
   const [upload,setUpload]=useState(false);
@@ -32,14 +33,18 @@ export function Knowledge(){
     await api.fetch('/documents/'+item.id+'/retry',request('POST',{}));await api.refresh();
   }
   return <>
-    <Heading title="Knowledge base" sub="Private workspace documents for cited answers and drafts." actions={canEdit&&<Btn primary onClick={()=>{setProgress(null);setNotice('');setUpload(true);}}>Upload document</Btn>}/>
+    <Heading title="Knowledge base" sub={portfolioGemini?'Live Gemini embeddings search the private fictional service guide.':'Private workspace documents for cited answers and drafts.'} actions={canEdit&&!portfolioGemini&&<Btn primary onClick={()=>{setProgress(null);setNotice('');setUpload(true);}}>Upload document</Btn>}/>
     <Failure error={query.error||action.error}/>{query.isPending&&<Loading/>}
     {notice&&<p className="notice" role="status">{notice}</p>}
     <section className="panel section knowledge-search">
-      <form className="form-stack" onSubmit={event=>{event.preventDefault();if(search.trim()===submitted)void matches.refetch();else setSubmitted(search.trim());}}>
+      {portfolioGemini?<div className="actions" aria-label="Prepared search queries">
+        {portfolioKnowledgeQuestions.map(question=><Btn key={question} disabled={matches.isFetching} onClick={()=>{
+          if(submitted===question) void matches.refetch();else setSubmitted(question);
+        }}>{question}</Btn>)}
+      </div>:<form className="form-stack" onSubmit={event=>{event.preventDefault();if(search.trim()===submitted)void matches.refetch();else setSubmitted(search.trim());}}>
         <Field label="Search documents"><input value={search} onChange={event=>setSearch(event.target.value)} minLength={2} maxLength={400} required/></Field>
         <div><Btn type="submit" disabled={search.trim().length<2||matches.isFetching}>Search passages</Btn></div>
-      </form>
+      </form>}
       {submitted&&<><Failure error={matches.error}/>{!matches.isFetching&&matches.data?.warning&&<p className="notice" role="status">{matches.data.warning}</p>}
         {matches.isFetching?<Loading/>:!matches.error&&matches.data?.passages.length
         ? matches.data.passages.map(item=><Passage key={item.documentId+':'+item.part} item={item}/>)
@@ -57,7 +62,7 @@ export function Knowledge(){
           })}>{item.visibility==='staff'?'Share with workspace':'Make staff only'}</Btn>}
           {canEdit&&item.state!=='Deleting'&&<Btn onClick={()=>setRemove(item)}>{item.state==='Delete failed'?'Retry removal':'Remove'}</Btn>}
         </div>
-      </div>):<Empty><BookOpen size={17}/> Upload a PDF, TXT, or Markdown file to get started.</Empty>}
+      </div>):<Empty><BookOpen size={17}/> {portfolioGemini?'The fictional service guide is unavailable. Start a new demo session to restore it.':'Upload a PDF, TXT, or Markdown file to get started.'}</Empty>}
     </section>
     {id&&<Modal title={reader.data?.name||active?.name||'Document source'}
       sub={[reader.data?.page?'Page '+reader.data.page:null,'Passage '+section].filter(Boolean).join(' · ')} onClose={()=>setParams({})} wide footer={<>

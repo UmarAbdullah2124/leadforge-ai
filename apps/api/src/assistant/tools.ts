@@ -5,6 +5,7 @@ import { first,rows } from '../db';
 import { dealQuery,leadQuery,taskQuery } from '../domain';
 import type { WorkspaceActor } from '../http';
 import { knowledgeQuery,retrieveKnowledge } from '../knowledge';
+import { portfolioGemini } from '../demo';
 
 export interface ToolResult {
   answer: string;
@@ -97,7 +98,7 @@ export const assistantTools={
   search_knowledge:tool('Find authorized workspace document passages for a question.',z.strictObject({query:z.string().trim().min(2).max(400)}),async(c,{query},signal)=>{
     const parameters=await knowledgeQuery(query,signal,{w:c.w,actor:c.actor});
     signal.throwIfAborted();
-    return {answer:'',records:[],knowledge:await retrieveKnowledge(c.db,c.w,c.actor,parameters)};
+    return {answer:parameters.warning??'',records:[],knowledge:await retrieveKnowledge(c.db,c.w,c.actor,parameters)};
   }),
 };
 
@@ -106,7 +107,7 @@ export const toolDefinitions=Object.entries(assistantTools).map(([name,{descript
   type:'function',function:{name,description,parameters:z.toJSONSchema(schema,{io:'input'})},
 }));
 
-export function toolTurn(c:WorkspaceActor,signal:AbortSignal) {
+export function toolTurn(c:WorkspaceActor,signal:AbortSignal,portfolioQuestion?:string) {
   const results:ToolResult[]=[];
   const trace:{id:string;tool:string;accepted:boolean}[]=[];
   return {results,trace,async execute(name:string,input:unknown) {
@@ -115,6 +116,10 @@ export function toolTurn(c:WorkspaceActor,signal:AbortSignal) {
     const entry={id:randomUUID(),tool:Object.hasOwn(assistantTools,name)?name:'unknown',accepted:false};
     trace.push(entry);
     if(entry.tool==='unknown') return empty('The requested tool is unavailable.');
+    if(portfolioGemini&&name==='search_knowledge') {
+      if(!portfolioQuestion||!assistantTools.search_knowledge.schema.safeParse(input).success) return empty('Choose a prepared knowledge question.');
+      input={query:portfolioQuestion};
+    }
     const {result,accepted}=await assistantTools[name as keyof typeof assistantTools].execute(c,input,signal);
     signal.throwIfAborted();
     entry.accepted=accepted;

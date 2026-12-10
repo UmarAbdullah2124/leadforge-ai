@@ -10,7 +10,7 @@ export function demoId(key: string) {
   return [h.slice(0,8),h.slice(8,12),'4'+h.slice(13,16),'a'+h.slice(17,20),h.slice(20,32)].join('-');
 }
 
-export async function seedDemoAgency(db: PoolClient, workspace: string, ids: Record<string,string>, uid = demoId) {
+export async function seedDemoAgency(db: PoolClient, workspace: string, ids: Record<string,string>, uid = demoId, seedQualifications=true) {
   const briefs = new Map(data.briefs.map(brief => [brief.key, brief.text]));
   for (const lead of data.leads) {
     const company = uid('company:'+lead.company);
@@ -26,7 +26,7 @@ export async function seedDemoAgency(db: PoolClient, workspace: string, ids: Rec
         values: lead.factorValues, evidence: lead.evidence, provider:'AI sample output',policy:'1.0',
         proposed:{ ...confirmed, industry:null,intent:null,fit:null,missing:lead.missingInformation,nextAction:lead.missingInformation?'Confirm '+lead.missingInformation.toLowerCase():'Review the prospect brief' },
       };
-      if (!(await db.query('select 1 from qualifications where workspace_id=$1 and lead_id=$2',[workspace,leadId])).rowCount) {
+      if (seedQualifications&&!(await db.query('select 1 from qualifications where workspace_id=$1 and lead_id=$2',[workspace,leadId])).rowCount) {
         await db.query('insert into qualifications(workspace_id,id,lead_id,result,total) values($1,$2,$3,$4,$5) on conflict do nothing',
           [workspace,uid('qual:'+lead.key),leadId,result,calculateScore(result.values,result.evidence).total]);
       }

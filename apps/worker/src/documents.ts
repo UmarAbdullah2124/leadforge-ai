@@ -3,6 +3,9 @@ import type { PoolClient } from 'pg';
 import { first, rows, transaction } from '../../api/src/db';
 import { ApiError,audit } from '../../api/src/domain';
 import { meteredEmbeddings,embeddingModel } from '../../api/src/knowledge';
+import { portfolioGemini } from '../../api/src/demo';
+import { portfolioDocumentBytes,portfolioDocumentId } from '../../api/src/portfolio-ai';
+import { ProviderRequestError } from '../../api/src/provider-json';
 import { loadDocument, removeDocument, storeDocument } from '../../api/src/storage';
 import { errorCode,logEvent } from '../../api/src/telemetry';
 import { documentPassages, extractDocument } from './document-text';
@@ -44,6 +47,9 @@ export async function indexClaim(item: Claim) {
     });
     if (!original) return;
     const bytes=original.bytes ?? await loadDocument(w,id);
+    if(portfolioGemini&&(id!==portfolioDocumentId(w)||original.mediaType!=='text/markdown'||
+        !Buffer.from(bytes).equals(await portfolioDocumentBytes())))
+      throw new Error('The public Gemini demo indexes only the prepared fictional guide.');
     phase='extract';
     const pages=await extractDocument(bytes,original.mediaType);
     const passages=documentPassages(pages);
@@ -85,7 +91,8 @@ export async function indexClaim(item: Claim) {
       reference_error:error instanceof ReferenceError,type_error:error instanceof TypeError});
     await transaction(db=>db.query(`update documents set state='Failed',error=$4,claim_id=null,lease_until=null
       where workspace_id=$1 and id=$2 and claim_id=$3 and state='Processing'`,
-      [w,id,claim,error instanceof ApiError&&error.status===429?error.message:failureMessage(error,'Indexing failed. Retry the document.')]));
+      [w,id,claim,error instanceof ProviderRequestError||error instanceof ApiError&&error.status===429?error.message:
+        failureMessage(error,'Indexing failed. Retry the document.')]));
   }
 }
 

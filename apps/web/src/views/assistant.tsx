@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link,useSearchParams } from 'react-router-dom';
-import type { AssistantAction,AssistantRecord,AssistantTurn,Lead } from '@leadforge/shared';
-import { knowledgeHref,knowledgeLabel,RequestError,request,useData,useWorkspaceApi } from '../client';
+import { portfolioAssistantQuestions,type AssistantAction,type AssistantRecord,type AssistantTurn,type Lead } from '@leadforge/shared';
+import { knowledgeHref,knowledgeLabel,RequestError,request,useAccount,useData,useWorkspaceApi } from '../client';
 import { Badge,Btn,Empty,Failure,Field,Heading,Loading,Modal,useAction,useRetryWait } from '../ui';
 
 function recordHref(record:AssistantRecord) {
@@ -63,11 +63,12 @@ function ActionCard({suggestion}:{suggestion:AssistantAction}) {
 
 export function Assistant(){
   const api=useWorkspaceApi();
+  const {portfolioGemini}=useAccount();
   const history=useData<AssistantTurn[]>('/assistant/turns',true,0);
   const [params,setParams]=useSearchParams();
   const focusedId=params.get('turn');
   const focused=useData<AssistantTurn>('/assistant/turns/'+encodeURIComponent(focusedId??''),!!focusedId,0);
-  const leads=useData<{items:Lead[]}>('/leads?limit=1&sort=score');
+  const leads=useData<{items:Lead[]}>('/leads?limit=1&sort=score',!portfolioGemini);
   const [question,setQuestion]=useState('');
   const [sent,setSent]=useState<{text:string;key:string}>();
   const action=useAction();
@@ -75,7 +76,7 @@ export function Assistant(){
   const waiting=useRetryWait(retryAt);
   const turns=focusedId?(focused.data?[focused.data]:[]):history.data??[];
   const topLead=leads.data?.items[0];
-  const prompts=['Which prospects should I contact today?','Show overdue tasks','Show pipeline by stage',
+  const prompts=portfolioGemini?portfolioAssistantQuestions:['Which prospects should I contact today?','Show overdue tasks','Show pipeline by stage',
     ...(topLead?['Show lead details for '+topLead.company]:[])];
   function submit(text:string,key?:string) {
     const retryKey=key??(action.error&&sent?.text.trim()===text.trim()?sent.key:crypto.randomUUID());
@@ -89,14 +90,14 @@ export function Assistant(){
     });
   }
   return <>
-    <Heading title="AI assistant" sub="Ask about CRM records and workspace documents." actions={<Link className="btn" to="/knowledge">View sources</Link>}/>
+    <Heading title="AI assistant" sub={portfolioGemini?'Choose a fictional example to try live Gemini tool calling and cited answers.':'Ask about CRM records and workspace documents.'} actions={<Link className="btn" to="/knowledge">View sources</Link>}/>
     <section className="panel section assistant">
       <div className="actions assistant-prompts" aria-label="Suggested questions">
         {prompts.map(prompt=><Btn key={prompt} disabled={action.busy||waiting} onClick={()=>submit(prompt)}>{prompt}</Btn>)}
       </div>
       {focusedId&&<Btn onClick={()=>setParams({})}>Show conversation history</Btn>}
       <Failure error={focusedId?focused.error:history.error}/>
-      {(focusedId?focused.isPending:history.isPending)?<Loading/>:!focusedId&&!turns.length&&<Empty>Ask a question or describe a CRM change to review.</Empty>}
+      {(focusedId?focused.isPending:history.isPending)?<Loading/>:!focusedId&&!turns.length&&<Empty>{portfolioGemini?'Choose an example question to start.':'Ask a question or describe a CRM change to review.'}</Empty>}
       {!(focusedId?focused.error:history.error)&&turns.map(turn=><article className="assistant-answer" key={turn.id}>
         <h3>{turn.question}</h3>
         <p className={'preserve'+(turn.sufficient?'':' notice')}>{turn.answer}</p>
@@ -115,10 +116,10 @@ export function Assistant(){
         {waiting&&retryAt&&<small role="status">Retry available at {new Date(retryAt).toLocaleTimeString()}.</small>}
       </div>}
       {action.busy&&<p className="notice" role="status">Checking records and waiting for the AI response…</p>}
-      <form className="form-stack" onSubmit={event=>{event.preventDefault();submit(question);}}>
+      {!portfolioGemini&&<form className="form-stack" onSubmit={event=>{event.preventDefault();submit(question);}}>
         <Field label="Your question"><textarea rows={2} minLength={2} maxLength={400} required value={question} onChange={event=>setQuestion(event.target.value)}/></Field>
         <div><Btn primary type="submit" disabled={action.busy||waiting||question.trim().length<2}>Ask assistant</Btn></div>
-      </form>
+      </form>}
     </section>
   </>;
 }

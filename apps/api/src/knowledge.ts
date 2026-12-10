@@ -7,6 +7,8 @@ import { noteProviderUsage,trackAi,type UsageContext } from './services/ai-usage
 import { ApiError } from './domain';
 import { geminiChatEndpoint,geminiEmbeddingEndpoint,invalidProviderResponse,ProviderRequestError } from './provider-json';
 import { requestProviderJson } from './provider-request';
+import { portfolioGemini } from './demo';
+import { portfolioDocumentId,portfolioKnowledgeQuestion,portfolioPassages } from './portfolio-ai';
 
 export const embeddingDimensions = 384;
 const sampleModel = 'sample:hashed-terms:1';
@@ -75,6 +77,7 @@ export function meteredEmbeddings(ctx:UsageContext,texts:string[],model:string,s
 }
 
 export async function knowledgeQuery(question: string, signal?: AbortSignal,ctx?:UsageContext) {
+  if(portfolioGemini&&!portfolioKnowledgeQuestion(question)) throw new ApiError(422,'PORTFOLIO_FIXTURES_ONLY','Choose a prepared knowledge question.');
   const keywords = [...new Set(knowledgeTerms(question))].slice(0, 20).join(' | ');
   if (!keywords) return { keywords, model: null, vector: null };
   try {
@@ -88,10 +91,10 @@ export async function knowledgeQuery(question: string, signal?: AbortSignal,ctx?
   }
 }
 
-export function retrieveKnowledge(db: PoolClient, workspaceId: string, actor: string,
+export async function retrieveKnowledge(db: PoolClient, workspaceId: string, actor: string,
   query: Awaited<ReturnType<typeof knowledgeQuery>>, workspaceOnly = false) {
   if (!query.keywords) return Promise.resolve([]);
-  return rows<KnowledgePassage>(db, `
+  const passages=await rows<KnowledgePassage>(db, `
     with input as (select to_tsquery('english',$2) terms, $3::vector vector),
     ranked as (
       select d.id "documentId",d.name,c.part,c.page,c.content_hash revision,c.text,
@@ -102,11 +105,14 @@ export function retrieveKnowledge(db: PoolClient, workspaceId: string, actor: st
       join memberships m on m.workspace_id=d.workspace_id and m.user_id=$5
       cross join input
       where d.workspace_id=$1 and d.state='Indexed' and (d.visibility='workspace' or (not $6::boolean and m.role in ('owner','manager')))
+        and ($7::uuid is null or d.id=$7 and c.embedding_model=$8)
     )
     select "documentId",name,part,page,revision,text from ranked
     where lexical>0 or semantic>=0.28
     order by lexical+greatest(semantic,0) desc,"documentId",part limit 5
-  `, [workspaceId, query.keywords, query.vector, query.model, actor, workspaceOnly]);
+  `, [workspaceId, query.keywords, query.vector, query.model, actor, workspaceOnly,portfolioGemini?portfolioDocumentId(workspaceId):null,
+    portfolioGemini?embeddingModel():null]);
+  return portfolioGemini?portfolioPassages(workspaceId,passages):passages;
 }
 
 export function knowledgeSourceId(source: KnowledgePassage) {

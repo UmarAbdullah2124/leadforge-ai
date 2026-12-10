@@ -30,7 +30,7 @@ function Chart({report}:{report:Report}){
 }
 export function Dashboard(){
   const w=useWorkspace();
-  const {localDemo,hostedDemo}=useAccount();
+  const {localDemo,hostedDemo,portfolioGemini}=useAccount();
   const demoAgencyDemo=localDemo&&/^Demo Agency(?:$| )/.test(w.name);
   const navigate=useNavigate();
   const [importing,setImporting]=useState(false);
@@ -50,7 +50,15 @@ export function Dashboard(){
     </>}/>
     {(demoAgencyDemo||hostedDemo)&&<details className="panel section demo-guide" open={hostedDemo||undefined}>
       <summary><strong>Try the demo workflow</strong></summary>
-      <ol>
+      {portfolioGemini?<>
+        <ol>
+          <li>Open <Link to="/leads">Leads</Link> and qualify an existing fictional lead with Gemini.</li>
+          <li>In <b>Drafts</b>, generate a follow-up or proposal. Review the draft and simulate delivery after approval.</li>
+          <li>Analyze the prepared incoming reply in the <Link to="/inbox">Inbox</Link>.</li>
+          <li>Try a prepared <Link to="/assistant">assistant question</Link> and open its source in the <Link to="/knowledge">knowledge base</Link>.</li>
+        </ol>
+        <p>Gemini uses the prepared fictional examples. CRM changes stay in your temporary workspace.</p>
+      </>:<><ol>
         <li>Choose <b>Use sample CSV</b> in the import dialog. Preview and import the ready Meridian Studio row, then open the imported lead.</li>
         <li>Open Meridian, choose <b>Qualify lead</b>, then review and save the extracted fields. The sample score is 77.</li>
         <li>In <b>Drafts</b>, generate a follow-up and choose <b>Review approval</b>. For the synthetic exercise, record <b>Permitted</b>, then approve and simulate delivery.</li>
@@ -59,12 +67,13 @@ export function Dashboard(){
       </ol>
       <p>Use the sample records throughout. AI output and email delivery are simulated.</p>
       <Btn primary onClick={()=>setImporting(true)}>Start with the sample CSV</Btn>
+      </>}
     </details>}
     <Failure error={data.error}/>{data.isPending&&<Loading/>}
     {report&&<>
       <section className="briefing">
         <div className="briefing-content">
-          <div className="briefing-label">Daily AI briefing</div>
+          <div className="briefing-label">Daily sales briefing</div>
           <h2>{report.priority.length?report.priority.length+' '+(report.priority.length===1?'lead needs':'leads need')+' your attention':'Your priority queue is clear'}</h2>
           <p>{report.priority[0]?.company==='Horizon Commerce'?'Horizon Commerce requested a proposal. Start there.'
             :report.priority[0]?report.priority[0].company+' has the highest qualification score.':'New high-priority prospects will appear here.'}</p>
