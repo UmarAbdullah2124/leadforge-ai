@@ -2,6 +2,8 @@
 
 **LeadForge AI** is an independent portfolio project developed by **Umar Abdullah**. It is a sales CRM for qualifying prospects, reviewing outreach, moving deals through a pipeline, and tracking follow-ups.
 
+[Open the live portfolio demo](https://leadforge-ai-coral.vercel.app)
+
 **Explore interactive demo** opens a temporary, private **Demo Agency** workspace with fictional leads and deals. The demo includes CSV import, AI qualification, approval and simulated delivery, opt-out handling, a knowledge assistant with source citations, automation rules, and sales reports. It uses sample AI and requires neither a personal email account nor an API key. Follow the [sales walkthrough](#replay-the-sales-journey) to try the full workflow.
 
 The hosted portfolio uses Vercel Hobby for the frontend, API and queue consumer, with Supabase Free for the database, Auth, private Storage and scheduled recovery. Docker, Redis and BullMQ remain the local development environment. Use the [local setup](#windows-setup) or follow the [Vercel deployment guide](docs/leadforge/vercel-portfolio.md).

@@ -41,8 +41,8 @@ The release candidate runs locally with synthetic data, sample AI, and simulated
 - [ ] 48-hour soak and final drain with stable resource trends.
 - [x] Run GitHub Actions on the portfolio source release. [Passing run](https://github.com/UmarAbdullah2124/leadforge-ai/actions/runs/48390573693)
 - [x] Rehearse isolated portfolio sessions, private uploads, and worker recovery from a local Vercel-style runtime against the hosted Supabase Free project.
-- [ ] Sign in to the Vercel Hobby account and deploy the frontend, API, and queue consumer.
-- [ ] Enable Supabase Cron, then verify real Queue delivery, recovery, cleanup, and the complete demo workflow with two sessions on the public URL.
+- [x] Deploy the frontend, API, and queue consumer on Vercel Hobby. [Public portfolio demo](https://leadforge-ai-coral.vercel.app)
+- [x] Enable Supabase Cron and verify real queue delivery, interrupted-job recovery, private uploads and deletion, and the complete demo workflow with two independent browser sessions. [Production verification](verification.md#public-vercel-hobby-release)
 - [ ] Approved live-provider and OAuth smoke tests for any capability considered for external use.
 - [ ] Launch decisions for data handling, consent, recent-login policy, support, retention, and private beta.
 

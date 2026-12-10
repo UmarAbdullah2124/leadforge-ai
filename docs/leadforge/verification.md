@@ -1,5 +1,19 @@
 # LeadForge AI verification
 
+## Public Vercel Hobby release
+
+December 10, 2026. The deployed React app, Express API, and queue consumer use the attached Supabase Free project. The production alias returned HTTP 200 for the frontend, readiness, and OpenAPI. Vercel packaged and ran the three Node.js 24 Functions in `bom1`. Public sign-up and anonymous Supabase Auth remain disabled. [Public portfolio demo](https://leadforge-ai-coral.vercel.app)
+
+| Production check | Observed result |
+| --- | --- |
+| Independent desktop and mobile visitors | Both entered the interactive demo and received different workspaces. Mobile refresh preserved the session. Cross-workspace CRM reads returned HTTP 404. |
+| Real queue delivery | A sample qualification completed in about 2.3 seconds with Cron still disabled. Worker logs confirmed delivery in `bom1`. A subsequent qualification in the browser rehearsal completed in about 6.1 seconds. These are individual observations. |
+| Recovery without a producer notification | Supabase Cron sent the authorized recovery request and received HTTP 202. A deliberately interrupted synthetic qualification completed in 38 seconds, on attempt two, with one result. The active Cron job checks once per minute. |
+| Private document upload | The desktop browser sent a 5,243,773-byte PDF to the private Supabase bucket. The worker indexed it and the browser opened the page 2 citation. Anonymous Storage access, foreign-workspace Storage access, and foreign-workspace citation access were denied. |
+| CRM workflow | Imported a lead, reviewed sample qualification, generated and approved a sample draft, recorded simulated delivery, won the deal, completed a follow-up, and confirmed an opt-out. The automation completed and a later delivery attempt was blocked. The PDF was removed, and only its workspace's browser showed the won deal. |
+
+Production testing found three deployment-specific issues. The API needed bundled Node entrypoints, grouped queue messages needed a short delay to include writes across their window, and the worker needed the native PDF dependency and package-relative asset paths. The release includes those fixes. The Vercel and Supabase secrets remain server-side and outside Git. The hosted build and local 38-test unit run passed. The production dependency audit still reports advisories in the Vercel Queue SDK dependency tree. [Deployment configuration](vercel-portfolio.md)
+
 ## Vercel Hobby and Supabase Free portfolio rehearsal
 
 December 10, 2026. Lint, type checking, and the Vite production build passed. The Docker regression run passed **103 tests**, with 38 unit tests, 49 API integration tests, and 16 Chromium desktop and phone tests. Vite still emitted the two existing upstream Zod annotation warnings.
@@ -15,7 +29,7 @@ The hosted PostgreSQL, Auth and private Storage checks used the existing `abkrig
 | Demo CRM workflow | Lead import, sample qualification, review, draft approval, simulated delivery, won stage, follow-up, opt-out enforcement, and an automation action passed with hosted data. |
 | Scheduled recovery SQL | The Cron function compiled in a rolled-back rehearsal with `pg_cron` and `pg_net` available. The live schedule awaits the Vercel production URL and matching Vault configuration. |
 
-The full local Vercel CLI build encountered a Windows symlink permission error in the CLI's builder cache. Running Vercel's Node builder directly packaged all three Node.js 24 Functions and included the OpenAPI, demo, and PDF extraction assets. A separate smoke test exercised the API rewrite, readiness, OpenAPI, and rejection of an unauthorized Cron request. Vercel account sign-in, the deployed URL, real queue callbacks, scheduled recovery, and hosted runtime measurements remain open. The independent Docker soak continued writing samples during the rehearsal. [Deployment and final acceptance steps](vercel-portfolio.md)
+The full local Vercel CLI build encountered a Windows symlink permission error in the CLI's builder cache. Running Vercel's Node builder directly packaged all three Node.js 24 Functions and included the OpenAPI, demo, and PDF extraction assets. A separate smoke test exercised the API rewrite, readiness, OpenAPI, and rejection of an unauthorized Cron request. The independent Docker soak continued writing samples during the rehearsal. [Deployment and final acceptance steps](vercel-portfolio.md)
 
 ## Render Free portfolio rehearsal
 
