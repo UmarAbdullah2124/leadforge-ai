@@ -10,6 +10,8 @@ The integration suite now covers strict filters on both analytics and export. Se
 
 Local release checks passed lint, type checking, Vercel's configuration schema, the production build, 38 unit tests, 49 API integration tests, and 16 desktop and mobile Chromium tests.
 
+December 11, 2026. Vercel deployed `f601dea` from GitHub main to the public Hobby project. Two fresh browser sessions entered the demo and remained isolated. The production smoke repeated the date and currency filters, EUR 375 forecast, CSV content checks, rejection of unrecognized and repeated query fields, and cross-workspace denials. A sample qualification completed through Vercel Queues. The API was ready, the internal Express entrypoint returned HTTP 404 when called directly, and the Cron hook required authorization. The existing Supabase Free project and active Cron schedule served the release. [Public portfolio demo](https://leadforge-ai-coral.vercel.app)
+
 The release retains the patch from `766d919`. The two remaining moderate npm audit entries are `minimatch@10.2.6` and its parent `@vercel/queue`. The affected glob operation is limited to the SDK's local configuration discovery, and the SDK has no call to the affected escape operation. Patched `minimatch` versions are outside the SDK's declared 10.x range. See [the dependency audit](#vercel-queue-sdk-dependency-audit) for the advisory details and mitigation.
 
 ## Vercel Queue SDK dependency audit
