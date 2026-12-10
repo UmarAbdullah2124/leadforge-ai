@@ -1,13 +1,13 @@
 import type {IncomingMessage,ServerResponse} from 'node:http';
 import { waitUntil } from '@vercel/functions';
-import { wakePortfolioWorker } from '../apps/api/src/vercel-queue';
+import { wakePortfolioWorker } from './vercel-queue';
 
 process.env.LEADFORGE_SERVERLESS='true';
 process.env.DATABASE_URL=process.env.LEADFORGE_API_DATABASE_URL;
 
-const app=import('../apps/api/src/demo').then(async({assertHostedRuntime})=>{
+const app=import('./demo').then(async({assertHostedRuntime})=>{
   assertHostedRuntime('web');
-  const {createApp}=await import('../apps/api/src/http');
+  const {createApp}=await import('./http');
   return createApp();
 });
 

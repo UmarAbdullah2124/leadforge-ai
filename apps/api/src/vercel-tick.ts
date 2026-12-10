@@ -1,5 +1,5 @@
 import {timingSafeEqual} from 'node:crypto';
-import {wakePortfolioWorker} from '../apps/api/src/vercel-queue';
+import {wakePortfolioWorker} from './vercel-queue';
 
 export async function POST(request:Request) {
   const token=process.env.LEADFORGE_CRON_SECRET??'';

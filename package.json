@@ -20,6 +20,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint api apps packages scripts tests",
     "build": "npm run typecheck && vite build --config apps/web/vite.config.ts",
+    "build:vercel": "npm run build && node scripts/build-vercel.mjs",
     "test": "vitest run",
     "test:api": "vitest run --config tests/api.vite.config.ts",
     "test:e2e": "playwright test",
