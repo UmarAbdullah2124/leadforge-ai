@@ -2,7 +2,7 @@
 
 ## Scope and audit
 
-The release candidate runs locally with synthetic data, sample AI, and simulated email. The selected public setup uses Vercel, an Oracle Always Free VM, and separate Supabase. The VM runs the API, worker, and Redis. Render remains an alternative with its own Blueprint. [Public portfolio setup](public-portfolio.md) · [Oracle VM setup](oracle-vm.md)
+The release candidate runs locally with synthetic data, sample AI, and simulated email. The public portfolio uses Vercel Hobby and the separate Supabase Free project. Vercel hosts the frontend, API, and queue consumer. PostgreSQL retains durable job state and Supabase Cron checks for pending work. [Portfolio setup](vercel-portfolio.md)
 
 | Week | Local evidence | Remaining verification |
 | --- | --- | --- |
@@ -40,8 +40,9 @@ The release candidate runs locally with synthetic data, sample AI, and simulated
 - [x] CI workflow and hosting configuration prepared locally.
 - [ ] 48-hour soak and final drain with stable resource trends.
 - [x] Run GitHub Actions on the portfolio source release. [Passing run](https://github.com/UmarAbdullah2124/leadforge-ai/actions/runs/48390573693)
-- [ ] Confirm that the provider accounts accept the free plans without a card. Verify the deployed Vercel frontend, Render API and worker, Supabase, and Key Value.
-- [ ] Verify Render client IP handling, a natural cold start, restart recovery, cleanup, and the full fictional workflow with two sessions on the public URL.
+- [x] Rehearse isolated portfolio sessions, private uploads, and worker recovery from a local Vercel-style runtime against the hosted Supabase Free project.
+- [ ] Sign in to the Vercel Hobby account and deploy the frontend, API, and queue consumer.
+- [ ] Enable Supabase Cron, then verify real Queue delivery, recovery, cleanup, and the complete demo workflow with two sessions on the public URL.
 - [ ] Approved live-provider and OAuth smoke tests for any capability considered for external use.
 - [ ] Launch decisions for data handling, consent, recent-login policy, support, retention, and private beta.
 

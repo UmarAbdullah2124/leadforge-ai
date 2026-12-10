@@ -8,7 +8,7 @@ import type { User } from '@supabase/supabase-js';
 import { id, line, type Role } from '@leadforge/shared';
 import { authKey,localAuthUrl,localDemo,proxyLocalAuth,verifiedUser } from './auth';
 import { first, localDate, rows, transaction } from './db';
-import { demoAuthConfig,hostedDemo,publicDemo,publicDemoConfig } from './demo';
+import { demoAuthConfig,hostedDemo,publicDemo,publicDemoConfig,serverlessDemo } from './demo';
 import { ApiError, audit, invalid, required } from './domain';
 import { automationRoutes } from './routes/automation';
 import { assistantRoutes } from './routes/assistant';
@@ -92,21 +92,22 @@ export function createApp() {
   app.use('/api/v1',api);
   const live=(_req:Request,res:Response)=>{res.json({status:'ok'});};
   const ready=async(_req:Request,res:Response)=>{
-    const redis=new Redis(process.env.REDIS_URL||'redis://127.0.0.1:56379',{lazyConnect:true,connectTimeout:1500,
+    const redis=serverlessDemo?undefined:new Redis(process.env.REDIS_URL||'redis://127.0.0.1:56379',{lazyConnect:true,connectTimeout:1500,
       commandTimeout:1500,maxRetriesPerRequest:0,retryStrategy:()=>null});
-    redis.on('error',()=>{});
+    redis?.on('error',()=>{});
     try {
       const [database,queue,auth,provisioner]=await Promise.all([
         transaction(db=>first<{ready:boolean}>(db,`select to_regclass('leadforge.ai_requests') is not null
-          and (not $1::boolean or session_user='lf_demo_api' and current_user='authenticated') as ready`,[hostedDemo]),
+          and (not $1::boolean or session_user='lf_demo_api' and current_user='authenticated')
+          and (not $2::boolean or to_regclass('leadforge.worker_leases') is not null) as ready`,[hostedDemo,serverlessDemo]),
         '00000000-0000-0000-0000-000000000000'),
-        redis.ping(),localDemo?fetch(localAuthUrl+'/health',{signal:AbortSignal.timeout(1500)}).then(response=>response.ok):true,
+        redis?.ping()??Promise.resolve('PONG'),localDemo?fetch(localAuthUrl+'/health',{signal:AbortSignal.timeout(1500)}).then(response=>response.ok):true,
         demoDatabaseReady(),
       ]);
       if(!database?.ready||queue!=='PONG'||!auth||!provisioner) throw new Error('Dependency unavailable');
       res.json({status:'ok'});
     } catch {res.status(503).json({status:'unavailable'});}
-    finally {redis.disconnect();}
+    finally {redis?.disconnect();}
   };
   app.get('/health/live',live);
   app.get('/health/ready',ready);
@@ -114,7 +115,7 @@ export function createApp() {
   api.get('/health/ready',ready);
   api.get('/health',hostedDemo?ready:live);
   api.get('/config',(_req,res)=>{
-    res.json({ localDemo, hostedDemo, publicDemo, authUrl:publicAuth?.url, authKey:publicAuth?.key || (localDemo?authKey():undefined) });
+    res.json({ localDemo, hostedDemo, publicDemo, directUploads:serverlessDemo, authUrl:publicAuth?.url, authKey:publicAuth?.key || (localDemo?authKey():undefined) });
   });
   if(portfolio) api.post('/demo/sessions',async(req,res)=>{
     if(req.get('Origin')!==portfolio.origin||!req.is('application/json')) throw new ApiError(403,'DEMO_ORIGIN','Open the interactive demo from the portfolio page.');

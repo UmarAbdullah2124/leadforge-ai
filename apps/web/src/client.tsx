@@ -46,41 +46,56 @@ export async function connect() {
   const response=await fetch(root+'/config',hasRemoteApi?{signal:AbortSignal.timeout(15_000)}:undefined)
     .catch(()=>{throw unavailable();});
   if(!response.ok||!response.headers.get('Content-Type')?.includes('application/json')) throw unavailable();
-  const settings=await response.json() as {localDemo:boolean;hostedDemo?:boolean;publicDemo?:boolean;authUrl?:string;authKey?:string};
+  const settings=await response.json() as {localDemo:boolean;hostedDemo?:boolean;publicDemo?:boolean;directUploads?:boolean;authUrl?:string;authKey?:string};
   const url=settings.hostedDemo ? settings.authUrl : import.meta.env.VITE_SUPABASE_URL || window.location.origin;
   const key=settings.hostedDemo ? settings.authKey : import.meta.env.VITE_SUPABASE_ANON_KEY || settings.authKey;
   if(!url||!key) throw new Error('Supabase Auth is disconnected. Configure the frontend URL and publishable key.');
-  return {auth:createClient(url,key),localDemo:settings.localDemo,hostedDemo:!!settings.hostedDemo,publicDemo:!!settings.publicDemo};
+  return {auth:createClient(url,key),localDemo:settings.localDemo,hostedDemo:!!settings.hostedDemo,publicDemo:!!settings.publicDemo,storage:settings.directUploads?{url,key}:undefined};
 }
-export const Account=createContext<{auth:SupabaseClient;session:Session;localDemo:boolean;hostedDemo:boolean;publicDemo:boolean;logout:()=>void;selectWorkspace:(id:string)=>void}>(null!);
+export type DirectStorage={url:string;key:string};
+export const Account=createContext<{auth:SupabaseClient;session:Session;localDemo:boolean;hostedDemo:boolean;publicDemo:boolean;storage?:DirectStorage;logout:()=>void;selectWorkspace:(id:string)=>void}>(null!);
 export const ActiveWorkspace=createContext<Workspace>(null!);
 export function useAccount(){return useContext(Account);}
 export function useWorkspace(){return useContext(ActiveWorkspace);}
 export function useWorkspaceApi(){
   const w=useWorkspace();
-  const {session}=useAccount();
+  const {session,storage}=useAccount();
   const query=useQueryClient();
   const prefix='/workspaces/'+w.id;
   const keys=[session.user.id,w.id];
   return {
     w,keys, fetch:<T,>(path:string,options?:RequestInit)=>call<T>(session.access_token,prefix+path,options),
-    uploadDocument:(file:File,visibility:DocumentVisibility,onProgress:(value:number)=>void)=>new Promise<{id:string;duplicate:boolean}>((resolve,reject)=>{
-      const xhr=new XMLHttpRequest();
-      xhr.open('POST',root+prefix+'/documents');
-      xhr.responseType='json';
-      xhr.timeout=60000;
-      xhr.setRequestHeader('Authorization','Bearer '+session.access_token);
-      xhr.setRequestHeader('Content-Type','application/octet-stream');
-      xhr.setRequestHeader('X-Document-Name',encodeURIComponent(file.name));
-      xhr.setRequestHeader('X-Document-Visibility',visibility);
-      xhr.upload.onprogress=event=>{if(event.lengthComputable) onProgress(Math.round(event.loaded/event.total*100));};
-      xhr.onload=()=>{
-        if(xhr.status>=200&&xhr.status<300) resolve(xhr.response);
-        else reject(new RequestError(xhr.status,xhr.response?.error?.code,xhr.response?.error?.message||'The upload could not be completed.'));
-      };
-      xhr.onerror=xhr.ontimeout=()=>reject(new Error('The upload was interrupted. Try again.'));
-      xhr.send(file);
-    }),
+    uploadDocument:async(file:File,visibility:DocumentVisibility,onProgress:(value:number)=>void)=>{
+      const send=(url:string,headers:Record<string,string>)=>new Promise<{id:string;duplicate:boolean}>((resolve,reject)=>{
+        const xhr=new XMLHttpRequest();
+        xhr.open('POST',url);
+        xhr.responseType='json';
+        xhr.timeout=60000;
+        xhr.setRequestHeader('Authorization','Bearer '+session.access_token);
+        for(const [name,value] of Object.entries(headers))xhr.setRequestHeader(name,value);
+        xhr.upload.onprogress=event=>{if(event.lengthComputable) onProgress(Math.round(event.loaded/event.total*100));};
+        xhr.onload=()=>{
+          if(xhr.status>=200&&xhr.status<300) resolve(xhr.response);
+          else reject(new RequestError(xhr.status,xhr.response?.error?.code,xhr.response?.error?.message||'The upload could not be completed.'));
+        };
+        xhr.onerror=xhr.ontimeout=()=>reject(new Error('The upload was interrupted. Try again.'));
+        xhr.send(file);
+      });
+      if(!storage) return send(root+prefix+'/documents',{
+        'Content-Type':'application/octet-stream','X-Document-Name':encodeURIComponent(file.name),'X-Document-Visibility':visibility,
+      });
+      const target=await call<{id:string;bucket:string;path:string;mediaType:string}>(session.access_token,prefix+'/document-uploads',
+        request('POST',{name:file.name,bytes:file.size,visibility}));
+      const path=[target.bucket,...target.path.split('/')].map(encodeURIComponent).join('/');
+      try {
+        await send(storage.url.replace(/\/$/,'')+'/storage/v1/object/'+path,
+          {apikey:storage.key,'Content-Type':target.mediaType,'x-upsert':'false'});
+      } catch(error) {
+        await call(session.access_token,prefix+'/documents/'+target.id,request('DELETE')).catch(()=>{});
+        throw error;
+      }
+      return call<{id:string;duplicate:boolean}>(session.access_token,prefix+'/document-uploads/'+target.id+'/complete',request('POST',{}));
+    },
     refresh:()=>query.invalidateQueries({queryKey:keys}),
   };
 }

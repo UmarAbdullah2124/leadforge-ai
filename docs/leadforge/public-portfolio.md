@@ -1,4 +1,6 @@
-# LeadForge AI public portfolio
+# Optional Render deployment for LeadForge AI
+
+The card-free portfolio uses [Vercel Hobby and Supabase Free](vercel-portfolio.md). Follow this guide if you already have a Render account that supports Free services.
 
 LeadForge AI is developed by Umar Abdullah. Each visitor gets a private **Demo Agency** workspace seeded with fictional CRM data. The demo uses sample AI, sample embeddings, and simulated delivery. Google connections are disabled. Its resources are separate from local development and the stability soak.
 

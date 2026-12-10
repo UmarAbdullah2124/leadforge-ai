@@ -82,23 +82,25 @@ export async function indexClaim(item: Claim) {
 }
 
 export async function processDocuments() {
-  await transaction(async db=>{
-    const pending=await first<{workspace_id:string;id:string;stored:boolean;content_hash:string|null}>(db,
-      `select workspace_id,id,stored,content_hash from documents where state='Deleting'
+  const removed=await transaction(async db=>{
+    const pending=await first<{workspace_id:string;id:string;stored:boolean;content_hash:string|null;direct_upload:boolean}>(db,
+      `select workspace_id,id,stored,content_hash,upload_expires_at is not null direct_upload from documents
+        where (state='Deleting' or (state='Uploading' and upload_expires_at<=now()))
         and exists(select 1 from workspaces w where w.id=documents.workspace_id and w.deleting_at is null
           and (w.public_demo_expires_at is null or w.public_demo_expires_at>now()))
         order by created_at limit 1 for update skip locked`);
-    if (!pending) return;
+    if (!pending) return false;
     const {workspace_id:w,id}=pending;
-    if(!await workingWorkspace(db,w,true)) return;
+    if(!await workingWorkspace(db,w,true)) return false;
     try {
-      if (pending.stored || pending.content_hash) await removeDocument(w,id);
+      if (pending.stored || pending.content_hash || pending.direct_upload) await removeDocument(w,id);
     } catch(error) {
       await db.query("update documents set state='Delete failed',error=$3 where workspace_id=$1 and id=$2",
         [w,id,failureMessage(error,'Removal failed. Retry removal.')]);
-      return;
+      return true;
     }
     await db.query('delete from documents where workspace_id=$1 and id=$2',[w,id]);
+    return true;
   });
   const item=await transaction(db=>first<Claim>(db,`
     with candidate as (
@@ -112,4 +114,5 @@ export async function processDocuments() {
     from candidate c where (d.workspace_id,d.id)=(c.workspace_id,c.id)
     returning d.id,d.workspace_id,d.claim_id,d.uploader_id`,[randomUUID()]));
   if (item) await indexClaim(item);
+  return removed||Boolean(item);
 }

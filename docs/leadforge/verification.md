@@ -1,5 +1,22 @@
 # LeadForge AI verification
 
+## Vercel Hobby and Supabase Free portfolio rehearsal
+
+December 10, 2026. Lint, type checking, and the Vite production build passed. The Docker regression run passed **103 tests**, with 38 unit tests, 49 API integration tests, and 16 Chromium desktop and phone tests. Vite still emitted the two existing upstream Zod annotation warnings.
+
+The hosted PostgreSQL, Auth and private Storage checks used the existing `abkriggtyhbxbhkegbjl` project. The Express API and worker ran locally in Vercel runtime mode, with the rehearsal invoking the same worker that the queue consumer uses. All records created for the rehearsal were synthetic and had a 15-minute lifetime.
+
+| Check | Observed result |
+| --- | --- |
+| Migrations and role policy | Applied migrations 016 and 017. Confirmed the worker lease table, workspace-scoped upload reservation policy, and the restricted grant needed for document finalization. |
+| Workspace isolation | Two authenticated visitors received different workspaces. Cross-workspace CRM reads and Storage uploads were denied, and the second visitor could not retrieve the first visitor's PDF passages. |
+| Private file transfer | Supabase accepted a 5,243,773-byte PDF directly. Repeated completion retained the same document, indexing produced a page 2 citation, and deletion removed the document from the workspace. |
+| Durable job recovery | Repeated and overlapping worker invocations recovered an interrupted qualification from PostgreSQL on the second recorded attempt. The job produced one qualification result. |
+| Demo CRM workflow | Lead import, sample qualification, review, draft approval, simulated delivery, won stage, follow-up, opt-out enforcement, and an automation action passed with hosted data. |
+| Scheduled recovery SQL | The Cron function compiled in a rolled-back rehearsal with `pg_cron` and `pg_net` available. The live schedule awaits the Vercel production URL and matching Vault configuration. |
+
+The full local Vercel CLI build encountered a Windows symlink permission error in the CLI's builder cache. Running Vercel's Node builder directly packaged all three Node.js 24 Functions and included the OpenAPI, demo, and PDF extraction assets. A separate smoke test exercised the API rewrite, readiness, OpenAPI, and rejection of an unauthorized Cron request. Vercel account sign-in, the deployed URL, real queue callbacks, scheduled recovery, and hosted runtime measurements remain open. The independent Docker soak continued writing samples during the rehearsal. [Deployment and final acceptance steps](vercel-portfolio.md)
+
 ## Render Free portfolio rehearsal
 
 December 10, 2026. The root Render Blueprint and `vercel.json` passed provider JSON Schema validation. The Blueprint defines one Free Web Service and one private Free Key Value instance. The frontend build, the precompiled backend build, lint, type checking, all 38 unit tests, all 49 API integration tests, and all 16 Chromium desktop and phone tests passed. Vite still reported the existing upstream Zod annotation warnings.

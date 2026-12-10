@@ -54,3 +54,8 @@ do $$ begin
     revoke all on public.leadforge_migrations from anon;
   end if;
 end $$;
+
+-- The serverless consumer coordinates through PostgreSQL. The Docker worker keeps using BullMQ.
+grant select,insert,update,delete on leadforge.worker_leases to lf_demo_worker;
+drop policy if exists demo_worker_lease on leadforge.worker_leases;
+create policy demo_worker_lease on leadforge.worker_leases to lf_demo_worker using (true) with check (true);

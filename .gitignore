@@ -7,3 +7,5 @@ playwright-report/
 test-results/
 *.log
 .local/
+.vercel/
+supabase/.temp/

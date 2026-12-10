@@ -5,7 +5,7 @@ import { useQuery,useQueryClient } from '@tanstack/react-query';
 import type { Session,SupabaseClient } from '@supabase/supabase-js';
 import { useForm } from 'react-hook-form';
 import type { Lead,Workspace } from '@leadforge/shared';
-import { Account,ActiveWorkspace,call,connect,enterPublicDemo,hasRemoteApi,RequestError,request,useAccount,useData,useWorkspace } from './client';
+import { Account,ActiveWorkspace,call,connect,type DirectStorage,enterPublicDemo,hasRemoteApi,RequestError,request,useAccount,useData,useWorkspace } from './client';
 import { Btn,Empty,Failure,Field,FormModal,Loading,Modal,useAction,value } from './ui';
 import { AccountPrivacy,WorkspaceErasureStatus } from './views/privacy';
 const Dashboard=lazy(()=>import('./views/dashboard').then(m=>({default:m.Dashboard})));
@@ -121,7 +121,7 @@ export function App(){
   const publicDemo=!!connection.data?.publicDemo;
   if(publicDemo&&!session)return <PortfolioEntry auth={auth}/>;
   if(!session||(!hostedDemo&&mode==='reset'))return <Access auth={auth} localDemo={localDemo} hostedDemo={hostedDemo} mode={hostedDemo?'signin':mode} setMode={setMode}/>;
-  return <SignedIn key={session.user.id} session={session} auth={auth} localDemo={localDemo} hostedDemo={hostedDemo} publicDemo={publicDemo}/>;
+  return <SignedIn key={session.user.id} session={session} auth={auth} localDemo={localDemo} hostedDemo={hostedDemo} publicDemo={publicDemo} storage={connection.data?.storage}/>;
 }
 
 function NewWorkspace({onClose,onCreate}:{onClose:()=>void;onCreate:(id:string)=>void}){
@@ -132,7 +132,7 @@ function NewWorkspace({onClose,onCreate}:{onClose:()=>void;onCreate:(id:string)=
   }}><Field label="Workspace name"><input name="name" required maxLength={120}/></Field>
     <Field label="Timezone"><input name="timezone" defaultValue={Intl.DateTimeFormat().resolvedOptions().timeZone} required/></Field></FormModal>;
 }
-function SignedIn({session,auth,localDemo,hostedDemo,publicDemo}:{session:Session;auth:SupabaseClient;localDemo:boolean;hostedDemo:boolean;publicDemo:boolean}){
+function SignedIn({session,auth,localDemo,hostedDemo,publicDemo,storage}:{session:Session;auth:SupabaseClient;localDemo:boolean;hostedDemo:boolean;publicDemo:boolean;storage?:DirectStorage}){
   const query=useQueryClient();
   const navigate=useNavigate();
   const [selected,setSelected]=useState(()=>localStorage.getItem('leadforge-workspace:'+session.user.id)||'');
@@ -154,7 +154,7 @@ function SignedIn({session,auth,localDemo,hostedDemo,publicDemo}:{session:Sessio
   if(publicDemo&&(workspaces.isSuccess&&!w||expiredSession(workspaces.error)))return <PortfolioEntry auth={auth} expired/>;
   function choose(id:string){setSelected(id);localStorage.setItem('leadforge-workspace:'+session.user.id,id);navigate('/dashboard');}
   async function created(id:string){await workspaces.refetch();choose(id);setCreating(false);}
-  return <Account.Provider value={{auth,session,localDemo,hostedDemo,publicDemo,logout:()=>{void auth.auth.signOut({scope:'local'}).then(()=>{query.removeQueries({queryKey:[session.user.id]});navigate('/dashboard',{replace:true});});},selectWorkspace:choose}}>
+  return <Account.Provider value={{auth,session,localDemo,hostedDemo,publicDemo,storage,logout:()=>{void auth.auth.signOut({scope:'local'}).then(()=>{query.removeQueries({queryKey:[session.user.id]});navigate('/dashboard',{replace:true});});},selectWorkspace:choose}}>
     {workspaces.isPending?<Loading/>:workspaces.error?<Failure error={workspaces.error}/>:w?
       <ActiveWorkspace.Provider value={w}><Shell key={w.id} list={list} create={()=>setCreating(true)}/></ActiveWorkspace.Provider>
       :<main className="access"><div className="panel access-panel"><Brand/><h1>{hostedDemo?'Demo access pending':'Your sales workspace'}</h1>

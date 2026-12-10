@@ -6,16 +6,38 @@ import { first, rows } from '../db';
 import { ApiError,audit,conflict,invalid,required } from '../domain';
 import { param, staff, type Scoped } from '../http';
 import { knowledgeQuery, retrieveKnowledge } from '../knowledge';
-import { publicDemo } from '../demo';
+import { publicDemo,serverlessDemo } from '../demo';
+import { documentStorageKey,knowledgeBucket,loadDocument } from '../storage';
 
 const visibility = z.enum(documentVisibility);
 const fileTypes: Record<string, string> = { pdf:'application/pdf', txt:'text/plain', md:'text/markdown', markdown:'text/markdown' };
+
+function documentType(name:string) {
+  const extension=name.split('.').pop()!.toLowerCase();
+  const mediaType=name.includes('.')&&Object.hasOwn(fileTypes,extension)?fileTypes[extension]:undefined;
+  if(!mediaType||/[\\/\u0000-\u001f]/.test(name)) invalid('Choose a PDF, TXT, or Markdown file.');
+  return mediaType;
+}
+
+function documentHash(bytes:Buffer,mediaType:string) {
+  if(!bytes.length||bytes.length>documentLimit) invalid('Select a nonempty document up to 8 MB.');
+  if(mediaType==='application/pdf'&&!bytes.subarray(0,1024).includes(Buffer.from('%PDF-'))) invalid('The file has no PDF header.');
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+async function reserveCapacity(db:Parameters<typeof first>[0],w:string) {
+  const capacity=required(await first<{count:number;pending:number}>(db,`select count(*)::int count,
+    count(*) filter(where state in ('Uploading','Queued','Processing'))::int pending from documents where workspace_id=$1`,[w]));
+  if(capacity.count>=(publicDemo?12:250)||capacity.pending>=(publicDemo?3:20)) throw new ApiError(429,'DOCUMENT_QUOTA',
+    'The workspace document capacity is full. Remove old documents or wait for indexing to finish.');
+}
 
 export function knowledgeRoutes(router: Router, scope: Scoped) {
   router.get('/documents', scope(({db,w}) => rows<KnowledgeDocument>(db,`select id,name,state,error,created_at,visibility,stored,page_count
     from documents where workspace_id=$1 order by created_at desc,id limit 100`,[w])));
   router.post('/documents', scope(async({db,w,role,actor,req}) => {
     staff(role);
+    if(serverlessDemo&&req.is('application/octet-stream')) throw new ApiError(413,'DIRECT_UPLOAD_REQUIRED','Upload the original through private file storage.');
     if(req.is('application/octet-stream')) await new Promise<void>((resolve,reject)=>
       raw({type:'application/octet-stream',limit:documentLimit,inflate:false})(req,req.res!,error=>error?reject(error):resolve()));
     let name: string;
@@ -32,20 +54,13 @@ export function knowledgeRoutes(router: Router, scope: Scoped) {
       bytes=Buffer.from(input.body);
     }
     name=line.parse(name);
-    const extension=name.split('.').pop()!.toLowerCase();
-    const mediaType=name.includes('.')&&Object.hasOwn(fileTypes,extension)?fileTypes[extension]:undefined;
-    if (!mediaType || /[\\/\u0000-\u001f]/.test(name)) invalid('Choose a PDF, TXT, or Markdown file.');
-    if (!bytes.length || bytes.length>documentLimit) invalid('Select a nonempty document up to 8 MB.');
-    if (mediaType==='application/pdf' && !bytes.subarray(0,1024).includes(Buffer.from('%PDF-'))) invalid('The file has no PDF header.');
-    const hash=createHash('sha256').update(bytes).digest('hex');
+    const mediaType=documentType(name);
+    const hash=documentHash(bytes,mediaType);
     await db.query('select pg_advisory_xact_lock(hashtextextended($1,73))',[w]);
     const existing=await first<{id:string}>(db,`select id from documents where workspace_id=$1 and visibility=$2 and content_hash=$3
       and state not in ('Deleting','Delete failed')`,[w,access,hash]);
     if(existing) return {...existing,duplicate:true};
-    const capacity=required(await first<{count:number;pending:number}>(db,`select count(*)::int count,
-      count(*) filter(where state in ('Queued','Processing'))::int pending from documents where workspace_id=$1`,[w]));
-    if(capacity.count>=(publicDemo?12:250)||capacity.pending>=(publicDemo?3:20)) throw new ApiError(429,'DOCUMENT_QUOTA',
-      'The workspace document capacity is full. Remove old documents or wait for indexing to finish.');
+    await reserveCapacity(db,w);
     const item=await first<{id:string}>(db,`insert into documents(workspace_id,uploader_id,name,upload_bytes,content_hash,media_type,visibility)
       values($1,$2,$3,$4,$5,$6,$7) on conflict do nothing returning id`,[w,actor,name,bytes,hash,mediaType,access]);
     if (item) {
@@ -56,6 +71,42 @@ export function knowledgeRoutes(router: Router, scope: Scoped) {
       and state not in ('Deleting','Delete failed')`,[w,access,hash]));
     return {...duplicate,duplicate:true};
   },202));
+  if(serverlessDemo){
+    router.post('/document-uploads',scope(async({db,w,actor,role,req})=>{
+      staff(role);
+      const input=z.strictObject({name:line,bytes:z.number().int().min(1).max(documentLimit),visibility}).parse(req.body);
+      const mediaType=documentType(input.name);
+      await db.query('select pg_advisory_xact_lock(hashtextextended($1,73))',[w]);
+      await reserveCapacity(db,w);
+      const document=required(await first<{id:string}>(db,`insert into documents(workspace_id,uploader_id,name,media_type,visibility,state,upload_expires_at,expected_upload_bytes)
+        values($1,$2,$3,$4,$5,'Uploading',now()+interval '30 minutes',$6) returning id`,[w,actor,input.name,mediaType,input.visibility,input.bytes]));
+      return {id:document.id,bucket:knowledgeBucket,path:documentStorageKey(w,document.id),mediaType};
+    },201));
+    router.post('/document-uploads/:id/complete',scope(async({db,w,actor,role,req})=>{
+      staff(role);
+      const id=param(req);
+      await db.query('select pg_advisory_xact_lock(hashtextextended($1,73))',[w]);
+      const entry=required(await first<{state:string;name:string;visibility:string;expires:Date|null;size:number|null}>(db,`select state,name,visibility,
+        upload_expires_at expires,expected_upload_bytes size from documents where workspace_id=$1 and id=$2 and uploader_id=$3 for update`,[w,id,actor]));
+      if(['Queued','Processing','Indexed'].includes(entry.state)) return {id,duplicate:false};
+      if(entry.state!=='Uploading'||!entry.expires||entry.expires.getTime()<=Date.now()) conflict('This upload expired or is unavailable. Start a new upload.');
+      let bytes:Buffer;
+      try {bytes=Buffer.from(await loadDocument(w,id));}
+      catch {return conflict('The uploaded original is unavailable. Upload the file and try again.');}
+      if(bytes.length!==entry.size) invalid('The uploaded file size did not match the selected file.');
+      const hash=documentHash(bytes,documentType(entry.name));
+      const match=await first<{id:string}>(db,`select id from documents where workspace_id=$1 and visibility=$2 and content_hash=$3
+        and state not in ('Deleting','Delete failed')`,[w,entry.visibility,hash]);
+      if(match){
+        await db.query("update documents set state='Deleting' where workspace_id=$1 and id=$2",[w,id]);
+        return {...match,duplicate:true};
+      }
+      await db.query(`update documents set state='Queued',stored=true,content_hash=$3,upload_expires_at=null,expected_upload_bytes=null
+        where workspace_id=$1 and id=$2`,[w,id,hash]);
+      await audit(db,w,actor,'Document uploaded',id,{name:entry.name,visibility:entry.visibility});
+      return {id,duplicate:false};
+    },202));
+  }
   router.delete('/documents/:id', scope(async({db,w,role,actor,req}) => {
     staff(role);
     const id=param(req);

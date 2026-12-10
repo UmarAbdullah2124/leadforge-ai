@@ -2,6 +2,7 @@ import 'dotenv/config';
 
 export const hostedDemo = process.env.HOSTED_DEMO === 'true';
 export const publicDemo = process.env.PUBLIC_DEMO === 'true';
+export const serverlessDemo = process.env.LEADFORGE_SERVERLESS === 'true';
 
 export function publicDemoConfig() {
   const auth=demoAuthConfig();
@@ -34,6 +35,7 @@ export function publicDemoConfig() {
 }
 
 export function assertHostedRuntime(service: 'web' | 'worker') {
+  if(serverlessDemo&&(!hostedDemo||!publicDemo)) throw new Error('Vercel requires the public sample demo.');
   if(publicDemo&&!hostedDemo) throw new Error('PUBLIC_DEMO requires HOSTED_DEMO=true.');
   if (!hostedDemo) return;
   if (process.env.LOCAL_DEMO === 'true' || process.env.AI_PROVIDER !== 'sample') {
@@ -48,7 +50,7 @@ export function assertHostedRuntime(service: 'web' | 'worker') {
       throw new Error('Use the dedicated demo database role and Supabase CA for this service.');
     }
   }
-  if (service === 'worker' && !process.env.REDIS_URL) throw new Error('Set the private REDIS_URL for the hosted worker.');
+  if (service === 'worker' && !serverlessDemo && !process.env.REDIS_URL) throw new Error('Set the private REDIS_URL for the hosted worker.');
   if(publicDemo) {
     if(process.env.EMBEDDING_PROVIDER!=='sample'||process.env.GOOGLE_LIVE_OUTREACH==='true'||process.env.GOOGLE_LIVE_INVITES==='true') {
       throw new Error('Public demo requires sample embeddings and disabled Google external operations.');
@@ -58,7 +60,7 @@ export function assertHostedRuntime(service: 'web' | 'worker') {
       const provisioner=new URL(config.dbUrl);
       const project=new URL(config.auth.url).hostname.split('.')[0];
       if(database.username!==expected+'.'+project||database.host!==provisioner.host||database.pathname!==provisioner.pathname) {
-        throw new Error('Use the same Supabase project and session pooler for all portfolio database roles.');
+        throw new Error('Use the same Supabase project and pooler for all portfolio database roles.');
       }
     }
   }

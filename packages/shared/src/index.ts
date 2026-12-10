@@ -70,7 +70,7 @@ export const documentLimit = 8 * 1024 * 1024;
 export const documentVisibility = ['workspace','staff'] as const;
 export type DocumentVisibility = typeof documentVisibility[number];
 export interface KnowledgeDocument {
-  id: string; name: string; state: 'Queued'|'Processing'|'Indexed'|'Failed'|'Deleting'|'Delete failed';
+  id: string; name: string; state: 'Uploading'|'Queued'|'Processing'|'Indexed'|'Failed'|'Deleting'|'Delete failed';
   visibility: DocumentVisibility; error: string | null; stored: boolean; created_at: string; page_count: number | null;
 }
 export interface KnowledgeReference {
