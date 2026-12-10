@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
-import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export interface TextPage { page: number | null; text: string }
 const maxPages = 100;
@@ -17,11 +16,13 @@ export async function extractDocument(bytes: Uint8Array, mediaType: string): Pro
     if (text.length>maxText) throw new Error('The document exceeds the extracted text limit.');
     return [{page:null,text}];
   }
+  const pdfModule='pdfjs-dist/legacy/build/pdf.mjs';
   const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
-  const root=dirname(createRequire(import.meta.url).resolve('pdfjs-dist/package.json'));
+  const installedModule=import.meta.resolve(pdfModule);
   const task=getDocument({
     data:bytes, isEvalSupported:false, stopAtErrors:true, useWasm:false,
-    standardFontDataUrl:join(root,'standard_fonts')+'/', cMapUrl:join(root,'cmaps')+'/', cMapPacked:true,
+    standardFontDataUrl:fileURLToPath(new URL('../../standard_fonts/',installedModule)),
+    cMapUrl:fileURLToPath(new URL('../../cmaps/',installedModule)),cMapPacked:true,
   });
   try {
     let pdf;

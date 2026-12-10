@@ -4,6 +4,7 @@ import { first, rows, transaction } from '../../api/src/db';
 import { ApiError,audit } from '../../api/src/domain';
 import { meteredEmbeddings,embeddingModel } from '../../api/src/knowledge';
 import { loadDocument, removeDocument, storeDocument } from '../../api/src/storage';
+import { errorCode,logEvent } from '../../api/src/telemetry';
 import { documentPassages, extractDocument } from './document-text';
 import { workingWorkspace } from '../../api/src/services/lifecycle';
 
@@ -25,6 +26,7 @@ function failureMessage(error: unknown, fallback: string) {
 
 export async function indexClaim(item: Claim) {
   const {id,workspace_id:w,claim_id:claim}=item;
+  let phase='load';
   try {
     const original=await transaction(async db=>{
       if(!await workingWorkspace(db,w)) return;
@@ -41,8 +43,11 @@ export async function indexClaim(item: Claim) {
       return {mediaType:file.media_type};
     });
     if (!original) return;
-    const pages=await extractDocument(original.bytes ?? await loadDocument(w,id),original.mediaType);
+    const bytes=original.bytes ?? await loadDocument(w,id);
+    phase='extract';
+    const pages=await extractDocument(bytes,original.mediaType);
     const passages=documentPassages(pages);
+    phase='embed';
     const model=embeddingModel();
     const unique=new Map(passages.map(part=>[part.hash,part.text]));
     const cached=await transaction(db=>rows<{content_hash:string;embedding:string}>(db,`select distinct on (content_hash) content_hash,embedding::text
@@ -60,6 +65,7 @@ export async function indexClaim(item: Claim) {
       if(!embeddings) return;
       for (const [offset,[hash]] of batch.entries()) vectors.set(hash,JSON.stringify(embeddings[offset]));
     }
+    phase='store';
     await transaction(async db=>{
       if(!await workingWorkspace(db,w)) return;
       if (!await currentClaim(db,item)) return;
@@ -75,6 +81,8 @@ export async function indexClaim(item: Claim) {
       await audit(db,w,item.uploader_id,'Document indexed',id,{chunks:passages.length,model});
     });
   } catch(error) {
+    logEvent('document_index_error',{phase,code:errorCode(error),
+      reference_error:error instanceof ReferenceError,type_error:error instanceof TypeError});
     await transaction(db=>db.query(`update documents set state='Failed',error=$4,claim_id=null,lease_until=null
       where workspace_id=$1 and id=$2 and claim_id=$3 and state='Processing'`,
       [w,id,claim,error instanceof ApiError&&error.status===429?error.message:failureMessage(error,'Indexing failed. Retry the document.')]));
